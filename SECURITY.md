@@ -3,9 +3,10 @@
 ## Geheimnisse
 
 - Erster Start braucht **keine** `.env`: Compose liefert Heimnetz-Defaults für `SECRET_KEY` und `POSTGRES_PASSWORD`.
-- Optional eigene Werte: Vorlage `.env.example` → `.env`, oder Umgebungsvariablen in Zima/CasaOS.
+- Optional eigene Werte: Vorlage `.env.example` → `.env`, oder Umgebungsvariablen in Zima/CasaOS/Proxmox.
 - Die mitgelieferten Defaults sind für **Heimnetz / LAN** gedacht. Wird die App von außerhalb erreichbar (Internet, VPN-fremd), unbedingt eigene lange Zufallswerte setzen.
 - Niemals persönliche Produktions-Geheimnisse committen.
+- App-Images kommen öffentlich von GHCR (`ghcr.io/fringebreak/einkaufsliste-*`). Das sind fertige Container, keine Geheimnisse — trotzdem nur vertrauenswürdige Tags/Digests ziehen.
 
 ## PIN & Profile
 

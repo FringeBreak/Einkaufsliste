@@ -1,0 +1,18 @@
+# Optional overlay for contributors: build images locally instead of pulling GHCR.
+# Usage (from repo root):
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+#
+# End users should use docker-compose.yml alone (pull-and-run).
+
+services:
+  einkauf-api:
+    image: ghcr.io/fringebreak/einkaufsliste-api:1.0.0
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+  einkauf-web:
+    image: ghcr.io/fringebreak/einkaufsliste-web:1.0.0
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile

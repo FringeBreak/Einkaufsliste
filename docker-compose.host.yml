@@ -1,11 +1,12 @@
 # Fallback: host networking (when bridge containers cannot reach each other).
-# Start: docker compose -f docker-compose.host.yml up -d --build
+# Start: docker compose -f docker-compose.host.yml up -d
 # PostgreSQL only on 127.0.0.1:5432; UI on port 4000.
 # Secrets have the same home-LAN defaults as docker-compose.yml (no .env required).
+# Images are fully qualified (GHCR / docker.io) — pull-and-run, no local build.
 
 services:
   einkauf-db:
-    image: postgres:16-alpine
+    image: docker.io/library/postgres:16-alpine
     container_name: einkauf-db
     restart: unless-stopped
     network_mode: host
@@ -30,10 +31,7 @@ services:
       start_period: 10s
 
   einkauf-api:
-    image: einkaufsliste-api:1.0.0
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    image: ghcr.io/fringebreak/einkaufsliste-api:1.0.0
     container_name: einkauf-api
     restart: unless-stopped
     network_mode: host
@@ -70,10 +68,7 @@ services:
       start_period: 25s
 
   einkauf-web:
-    image: einkaufsliste-web:1.0.0
-    build:
-      context: .
-      dockerfile: nginx/Dockerfile
+    image: ghcr.io/fringebreak/einkaufsliste-web:1.0.0
     container_name: einkauf-web
     restart: unless-stopped
     network_mode: host
