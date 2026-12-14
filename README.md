@@ -21,14 +21,13 @@ Lokale Familien-Einkaufslisten-App (PWA) für Docker Compose — NAS, Linux-Serv
 
 ## Schnellstart
 
-1. `.env.example` nach `.env` kopieren und Passwörter/`SECRET_KEY` setzen  
-2. Starten:
+Keine `.env` nötig für den ersten Start — Compose bringt sichere Heimnetz-Defaults mit.
 
 ```bash
 docker compose up -d --build
 ```
 
-3. Browser: `http://localhost:4000` (oder `http://<dein-host>:4000`)
+Browser: `http://localhost:4000` (oder `http://<dein-host>:4000`)
 
 Fallback bei Netzwerkproblemen zwischen Containern:
 
@@ -36,13 +35,15 @@ Fallback bei Netzwerkproblemen zwischen Containern:
 docker compose -f docker-compose.host.yml up -d --build
 ```
 
-### ZimaOS (Custom App / Compose-Import)
+### ZimaOS (Custom App) — ohne .env
 
-1. `docker-compose.yml` (+ `.env` mit Geheimnissen) importieren bzw. Ordner deployen  
-2. Port **4000** freigeben / öffnen (Mapping `4000:80` — nginx lauscht im Container auf 80)  
-3. App unter `http://<zima-ip>:4000` öffnen  
+1. `docker-compose.yml` von GitHub holen (Raw / Download) oder Repo klonen  
+2. In ZimaOS: **App Store → Custom App → Compose importieren** → Datei einfügen/hochladen  
+3. Starten → Port **4000** öffnen → `http://<zima-ip>:4000`
 
-Kein `${WEB_PORT:-…}` in der Port-Zeile — ZimaOS würde das sonst als ungültigen Port (z. B. `-4000`) ablehnen.
+Falls die UI nach einem **Bildnamen** fragt: `einkaufsliste-web:1.0.0` (API: `einkaufsliste-api:1.0.0`, DB: `postgres:16-alpine`).
+
+Optional später (nur wenn die App von außerhalb des Heimnetzes erreichbar sein soll): eigene `SECRET_KEY` / `POSTGRES_PASSWORD` in der Compose-Umgebung oder einer `.env` setzen — siehe [INSTALLATION.md](INSTALLATION.md).
 
 ## Projektstruktur
 
@@ -54,7 +55,7 @@ Kein `${WEB_PORT:-…}` in der Port-Zeile — ZimaOS würde das sonst als ungül
 | `docker-compose.yml` | Startet Datenbank + API + Web zusammen |
 | `docs/` | Architektur-Hinweise |
 | `icon.png` / `icon.svg` | App-Icon (GitHub / Readme) |
-| `.env` | Geheimnisse (nicht in Git) |
+| `.env.example` | Optionale Vorlage für eigene Geheimnisse |
 
 ## Dokumentation
 

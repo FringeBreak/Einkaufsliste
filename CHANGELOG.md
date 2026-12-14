@@ -9,6 +9,9 @@
 - Code-/Doku-Bereinigung: interne Chat-/Scorecard-Reste entfernt
 - Sicherheit: kein SVG-Logo-Upload, SSRF-Schutz bei Bild-URL-Spiegelung, CORS ohne `*`, Sicherheits-Header
 - Sensible Leer-Startseite mit Hinweis „Geschäft anlegen“
+- ZimaOS: Port fest `4000:80` (kein `${WEB_PORT:-…}`)
+- ZimaOS/Anfänger: `SECRET_KEY` und `POSTGRES_PASSWORD` mit Heimnetz-Defaults — **keine `.env` nötig** zum Import
+- `einkauf-api` / `einkauf-web` haben explizite `image:`-Tags neben `build:` (Zima „Bild ist erforderlich“)
 
 ## 7.5.0 – Exact Target-UI 9.5 (2026-12-14)
 

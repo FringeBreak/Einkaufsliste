@@ -1,6 +1,7 @@
 # Fallback: host networking (when bridge containers cannot reach each other).
 # Start: docker compose -f docker-compose.host.yml up -d --build
 # PostgreSQL only on 127.0.0.1:5432; UI on port 4000.
+# Secrets have the same home-LAN defaults as docker-compose.yml (no .env required).
 
 services:
   einkauf-db:
@@ -10,7 +11,7 @@ services:
     network_mode: host
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-einkauf}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD muss in .env gesetzt sein}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-einkauf-home-lan-db-pass-change-me}
       POSTGRES_DB: ${POSTGRES_DB:-einkaufsliste}
     command:
       - postgres
@@ -29,6 +30,7 @@ services:
       start_period: 10s
 
   einkauf-api:
+    image: einkaufsliste-api:1.0.0
     build:
       context: ./backend
       dockerfile: Dockerfile
@@ -36,8 +38,8 @@ services:
     restart: unless-stopped
     network_mode: host
     environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-einkauf}:${POSTGRES_PASSWORD}@127.0.0.1:5432/${POSTGRES_DB:-einkaufsliste}
-      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY muss in .env gesetzt sein}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-einkauf}:${POSTGRES_PASSWORD:-einkauf-home-lan-db-pass-change-me}@127.0.0.1:5432/${POSTGRES_DB:-einkaufsliste}
+      SECRET_KEY: ${SECRET_KEY:-d0edc31cf2b99967f8a4a11fa38dd7a1fadb02181079887db7036cb4fdf928ce}
       SESSION_HOURS: ${SESSION_HOURS:-168}
       MAX_FAILED_PIN_ATTEMPTS: ${MAX_FAILED_PIN_ATTEMPTS:-5}
       LOCKOUT_MINUTES: ${LOCKOUT_MINUTES:-15}
@@ -68,6 +70,7 @@ services:
       start_period: 25s
 
   einkauf-web:
+    image: einkaufsliste-web:1.0.0
     build:
       context: .
       dockerfile: nginx/Dockerfile

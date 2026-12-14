@@ -50,7 +50,7 @@ Drei Dienste, kein Microservice-Split:
 
 **Netzwerk:** Standard ist Docker-**Bridge** (`docker-compose.yml`). Optional `docker-compose.host.yml` als Fallback, wenn Bridge-Containerkommunikation fehlschlägt.
 
-Volumes: DB, Medien/Fotos, Backups. Secrets nur über `.env` (Vorlage `.env.example`).
+Volumes: DB, Medien/Fotos, Backups. Secrets: Heimnetz-Defaults in Compose; optional `.env` (Vorlage `.env.example`).
 
 ## Phasen (Kurz)
 - Phase 1: Online-Kern, Auth, Sync-Metadaten, PWA-Fundament

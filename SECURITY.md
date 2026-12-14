@@ -2,10 +2,10 @@
 
 ## Geheimnisse
 
-- Alle Geheimnisse stehen in `.env` (Vorlage: `.env.example`).
-- Niemals echte Passwörter oder `SECRET_KEY` committen.
-- `POSTGRES_PASSWORD` und `SECRET_KEY` beim ersten Setup setzen.
-- Docker Compose startet nicht, wenn `SECRET_KEY` / `POSTGRES_PASSWORD` fehlen.
+- Erster Start braucht **keine** `.env`: Compose liefert Heimnetz-Defaults für `SECRET_KEY` und `POSTGRES_PASSWORD`.
+- Optional eigene Werte: Vorlage `.env.example` → `.env`, oder Umgebungsvariablen in Zima/CasaOS.
+- Die mitgelieferten Defaults sind für **Heimnetz / LAN** gedacht. Wird die App von außerhalb erreichbar (Internet, VPN-fremd), unbedingt eigene lange Zufallswerte setzen.
+- Niemals persönliche Produktions-Geheimnisse committen.
 
 ## PIN & Profile
 

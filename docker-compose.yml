@@ -2,6 +2,7 @@
 # PostgreSQL stays on the internal network; UI published as host 4000 → container 80.
 # Explicit "4000:80" (no ${WEB_PORT:-…}) so ZimaOS/CasaOS custom-app import does not
 # misparse default syntax as an invalid port like "-4000".
+# Secrets have safe home-LAN defaults — no .env required for first start (override later).
 # Fallback if bridge networking fails: docker compose -f docker-compose.host.yml up -d --build
 
 services:
@@ -11,7 +12,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-einkauf}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD muss in .env gesetzt sein}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-einkauf-home-lan-db-pass-change-me}
       POSTGRES_DB: ${POSTGRES_DB:-einkaufsliste}
     volumes:
       - einkauf-db-data:/var/lib/postgresql/data
@@ -27,14 +28,16 @@ services:
     # Port absichtlich nicht nach außen veröffentlicht
 
   einkauf-api:
+    image: einkaufsliste-api:1.0.0
     build:
       context: ./backend
       dockerfile: Dockerfile
     container_name: einkauf-api
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-einkauf}:${POSTGRES_PASSWORD}@einkauf-db:5432/${POSTGRES_DB:-einkaufsliste}
-      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY muss in .env gesetzt sein}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-einkauf}:${POSTGRES_PASSWORD:-einkauf-home-lan-db-pass-change-me}@einkauf-db:5432/${POSTGRES_DB:-einkaufsliste}
+      # Home/LAN-Default; für Zugriff von außerhalb des Heimnetzes eigenen Schlüssel setzen
+      SECRET_KEY: ${SECRET_KEY:-d0edc31cf2b99967f8a4a11fa38dd7a1fadb02181079887db7036cb4fdf928ce}
       SESSION_HOURS: ${SESSION_HOURS:-168}
       MAX_FAILED_PIN_ATTEMPTS: ${MAX_FAILED_PIN_ATTEMPTS:-5}
       LOCKOUT_MINUTES: ${LOCKOUT_MINUTES:-15}
@@ -67,6 +70,7 @@ services:
       - einkauf-net
 
   einkauf-web:
+    image: einkaufsliste-web:1.0.0
     build:
       context: .
       dockerfile: nginx/Dockerfile
