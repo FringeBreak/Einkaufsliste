@@ -1,7 +1,9 @@
-FROM node:22-alpine AS build
+# Build frontend once on the runner's native arch (static assets are arch-independent).
+# Avoids multi-hour QEMU arm64 npm installs during multi-platform GHCR publishes.
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json* ./
-RUN npm install
+RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
