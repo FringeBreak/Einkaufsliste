@@ -1,5 +1,7 @@
 # General Docker Compose (Linux, macOS, NAS, ZimaOS, …).
-# PostgreSQL stays on the internal network; UI on host port 4000 (WEB_PORT).
+# PostgreSQL stays on the internal network; UI published as host 4000 → container 80.
+# Explicit "4000:80" (no ${WEB_PORT:-…}) so ZimaOS/CasaOS custom-app import does not
+# misparse default syntax as an invalid port like "-4000".
 # Fallback if bridge networking fails: docker compose -f docker-compose.host.yml up -d --build
 
 services:
@@ -71,9 +73,9 @@ services:
     container_name: einkauf-web
     restart: unless-stopped
     ports:
-      - "${WEB_PORT:-4000}:80"
+      # Host 4000 → nginx inside the container on 80 (Dockerfile ENV WEB_PORT=80).
+      - "4000:80"
     environment:
-      WEB_PORT: "80"
       API_UPSTREAM: "http://einkauf-api:8000"
     depends_on:
       einkauf-api:

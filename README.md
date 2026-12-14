@@ -6,7 +6,7 @@
 
 Lokale Familien-Einkaufslisten-App (PWA) für Docker Compose — NAS, Linux-Server, Heimrechner.
 
-**Standard-Port: 4000** (`WEB_PORT` in `.env`).
+**Standard-Port: 4000** (Host → Container `4000:80` in `docker-compose.yml`).
 
 ## Was kann die App?
 
@@ -35,6 +35,14 @@ Fallback bei Netzwerkproblemen zwischen Containern:
 ```bash
 docker compose -f docker-compose.host.yml up -d --build
 ```
+
+### ZimaOS (Custom App / Compose-Import)
+
+1. `docker-compose.yml` (+ `.env` mit Geheimnissen) importieren bzw. Ordner deployen  
+2. Port **4000** freigeben / öffnen (Mapping `4000:80` — nginx lauscht im Container auf 80)  
+3. App unter `http://<zima-ip>:4000` öffnen  
+
+Kein `${WEB_PORT:-…}` in der Port-Zeile — ZimaOS würde das sonst als ungültigen Port (z. B. `-4000`) ablehnen.
 
 ## Projektstruktur
 

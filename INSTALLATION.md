@@ -36,7 +36,8 @@ od -An -N32 -tx1 /dev/urandom | tr -d ' \n'
 openssl rand -hex 32
 ```
 
-`WEB_PORT=4000` belassen, außer du weißt, dass der Port schon belegt ist — dann z. B. `4001` und im Browser den neuen Port nutzen.
+Der Host-Port ist in `docker-compose.yml` fest als **`4000:80`** eingetragen (ZimaOS-tauglich). Anderen Port brauchen? Linke Seite anpassen, z. B. `"4001:80"`, und im Browser den neuen Port nutzen.  
+Nur beim Host-Netzwerk-Fallback (`docker-compose.host.yml`) lauscht nginx direkt auf **4000**.
 
 `CORS_ORIGINS` anpassen, wenn du nicht über `localhost:4000` zugreifst, z. B.:
 
@@ -77,6 +78,14 @@ docker compose up -d
 ```
 
 Migrationen und Version (`1.0.0`) laufen automatisch mit.
+
+## ZimaOS – Compose als Custom App
+
+1. Projektordner mit `docker-compose.yml` und `.env` bereitstellen (oder Compose in der UI importieren).  
+2. Port **4000** öffnen / freigeben.  
+3. Browser: `http://<zima-ip>:4000`.
+
+Wichtig: Die Port-Zeile muss **`4000:80`** sein (Host → Container). Syntax wie `${WEB_PORT:-4000}:80` führt unter ZimaOS zu Fehlern („Ungültige Ports: -4000“). `WEB_PORT` steuert hier nicht den Host-Publish; nginx im Container lauscht auf **80**.
 
 ## Hinweise
 
