@@ -4,7 +4,7 @@
   <img src="icon.png" alt="Einkaufsliste Icon" width="128" height="128" />
 </p>
 
-Lokale Familien-Einkaufslisten-App (PWA) für Docker Compose — NAS, Linux-Server, Heimrechner.
+Lokale Familien-Einkaufslisten-App (PWA) für Docker Compose — NAS, Linux-Server, Heimrechner, ZimaOS, Proxmox.
 
 **Standard-Port: 4000** (Host → Container `4000:80` in `docker-compose.yml`).
 
@@ -19,31 +19,37 @@ Lokale Familien-Einkaufslisten-App (PWA) für Docker Compose — NAS, Linux-Serv
 - Admin-Bereich: Profile, Rechte, Geschäfte, Kategorien, Katalog, Backups
 - Offline-Sync (IndexedDB), Themes, optionale Web-Push-Benachrichtigungen
 
-## Schnellstart
+## Schnellstart (alle Hosts)
 
-Keine `.env` nötig für den ersten Start — Compose bringt sichere Heimnetz-Defaults mit.
+Keine `.env` nötig. Kein lokales Bauen. Nur Compose holen und starten — fertige Images kommen von GitHub Container Registry (`ghcr.io`).
 
 ```bash
-docker compose up -d --build
+# 1) Compose-Datei speichern (oder Repo klonen)
+# 2) Starten:
+docker compose up -d
 ```
 
 Browser: `http://localhost:4000` (oder `http://<dein-host>:4000`)
 
+**ZimaOS / 1Panel / CasaOS:** dieselbe `docker-compose.yml` als Custom App importieren → Installieren/Starten → Port **4000**.
+
+**Warum volle Image-Namen?** Früher hießen die Images nur `einkaufsliste-web:1.0.0`. Manche Hosts (z. B. Zima/1Panel) haben das in einen China-Spiegel umgeschrieben (`docker.1panel.live/library/...`) → Pull abgelehnt. Jetzt stehen in der Compose-Datei feste öffentliche Adressen (`ghcr.io/fringebreak/...`).
+
+Images:
+
+| Service | Image |
+|---------|--------|
+| Web | `ghcr.io/fringebreak/einkaufsliste-web:1.0.0` |
+| API | `ghcr.io/fringebreak/einkaufsliste-api:1.0.0` |
+| DB | `docker.io/library/postgres:16-alpine` |
+
 Fallback bei Netzwerkproblemen zwischen Containern:
 
 ```bash
-docker compose -f docker-compose.host.yml up -d --build
+docker compose -f docker-compose.host.yml up -d
 ```
 
-### ZimaOS (Custom App) — ohne .env
-
-1. `docker-compose.yml` von GitHub holen (Raw / Download) oder Repo klonen  
-2. In ZimaOS: **App Store → Custom App → Compose importieren** → Datei einfügen/hochladen  
-3. Starten → Port **4000** öffnen → `http://<zima-ip>:4000`
-
-Falls die UI nach einem **Bildnamen** fragt: `einkaufsliste-web:1.0.0` (API: `einkaufsliste-api:1.0.0`, DB: `postgres:16-alpine`).
-
-Optional später (nur wenn die App von außerhalb des Heimnetzes erreichbar sein soll): eigene `SECRET_KEY` / `POSTGRES_PASSWORD` in der Compose-Umgebung oder einer `.env` setzen — siehe [INSTALLATION.md](INSTALLATION.md).
+Optional später (nur wenn die App von außerhalb des Heimnetzes erreichbar sein soll): eigene `SECRET_KEY` / `POSTGRES_PASSWORD` setzen — siehe [INSTALLATION.md](INSTALLATION.md).
 
 ## Projektstruktur
 
@@ -52,7 +58,8 @@ Optional später (nur wenn die App von außerhalb des Heimnetzes erreichbar sein
 | `frontend/` | React-Oberfläche (Browser) |
 | `backend/` | API, Datenbank-Logik, Migrationen |
 | `nginx/` | Webserver + Weiterleitung `/api` |
-| `docker-compose.yml` | Startet Datenbank + API + Web zusammen |
+| `docker-compose.yml` | Pull-and-run (GHCR-Images, Port 4000) |
+| `docker-compose.build.yml` | Optional: lokal bauen (Mitwirkende) |
 | `docs/` | Architektur-Hinweise |
 | `icon.png` / `icon.svg` | App-Icon (GitHub / Readme) |
 | `.env.example` | Optionale Vorlage für eigene Geheimnisse |
@@ -64,11 +71,19 @@ Optional später (nur wenn die App von außerhalb des Heimnetzes erreichbar sein
 - [CHANGELOG.md](CHANGELOG.md) – Versionshistorie
 - [docs/adr-001-architecture.md](docs/adr-001-architecture.md) – Architektur
 
-## Entwicklung
+## Entwicklung / lokal bauen
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+```
+
+Tests:
 
 ```bash
 cd backend && pip install -r requirements.txt && pytest
 cd frontend && npm install && npm test
 ```
+
+**Release:** Version in Compose-Tags und Workflow `IMAGE_VERSION` anheben, auf `main` mergen bzw. Git-Tag (`v1.0.1`) pushen — GitHub Actions baut und pusht Images nach GHCR (amd64 + arm64).
 
 Version: **1.0.0**

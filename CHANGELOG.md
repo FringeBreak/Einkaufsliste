@@ -11,7 +11,7 @@
 - Sensible Leer-Startseite mit Hinweis „Geschäft anlegen“
 - ZimaOS: Port fest `4000:80` (kein `${WEB_PORT:-…}`)
 - ZimaOS/Anfänger: `SECRET_KEY` und `POSTGRES_PASSWORD` mit Heimnetz-Defaults — **keine `.env` nötig** zum Import
-- `einkauf-api` / `einkauf-web` haben explizite `image:`-Tags neben `build:` (Zima „Bild ist erforderlich“)
+- **Portable Images:** `docker-compose.yml` nur noch `image:` mit `ghcr.io/fringebreak/einkaufsliste-{web,api}:1.0.0` (kein `build:`) — Pull-and-run auf Zima/Proxmox/Docker; CI pusht multi-arch (amd64/arm64) nach GHCR; Postgres als `docker.io/library/postgres:16-alpine`
 
 ## 7.5.0 – Exact Target-UI 9.5 (2026-12-14)
 

@@ -1,13 +1,23 @@
-# General Docker Compose (Linux, macOS, NAS, ZimaOS, …).
+# General Docker Compose (ZimaOS, Proxmox, plain Docker, NAS, …).
+# Pull-and-run: fully qualified public images — no local build, no .env for home use.
 # PostgreSQL stays on the internal network; UI published as host 4000 → container 80.
 # Explicit "4000:80" (no ${WEB_PORT:-…}) so ZimaOS/CasaOS custom-app import does not
 # misparse default syntax as an invalid port like "-4000".
 # Secrets have safe home-LAN defaults — no .env required for first start (override later).
-# Fallback if bridge networking fails: docker compose -f docker-compose.host.yml up -d --build
+#
+# Why fully qualified image names?
+# Unqualified names like "einkaufsliste-web:1.0.0" were rewritten by some hosts
+# (e.g. Zima/1Panel China mirror) to docker.1panel.live/library/... → pull denied.
+# ghcr.io/... and docker.io/library/... pull from the public registries instead.
+#
+# Contributors who want to build locally:
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+# Fallback if bridge networking fails:
+#   docker compose -f docker-compose.host.yml up -d
 
 services:
   einkauf-db:
-    image: postgres:16-alpine
+    image: docker.io/library/postgres:16-alpine
     container_name: einkauf-db
     restart: unless-stopped
     environment:
@@ -28,10 +38,7 @@ services:
     # Port absichtlich nicht nach außen veröffentlicht
 
   einkauf-api:
-    image: einkaufsliste-api:1.0.0
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    image: ghcr.io/fringebreak/einkaufsliste-api:1.0.0
     container_name: einkauf-api
     restart: unless-stopped
     environment:
@@ -70,10 +77,7 @@ services:
       - einkauf-net
 
   einkauf-web:
-    image: einkaufsliste-web:1.0.0
-    build:
-      context: .
-      dockerfile: nginx/Dockerfile
+    image: ghcr.io/fringebreak/einkaufsliste-web:1.0.0
     container_name: einkauf-web
     restart: unless-stopped
     ports:
