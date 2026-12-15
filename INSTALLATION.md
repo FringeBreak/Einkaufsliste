@@ -140,11 +140,12 @@ Dann erneut `docker compose up -d` (oder in Zima die Umgebungsvariablen der Cust
 
 Frontend nutzt **relative** `/api`-URLs. Hinter einem Reverse Proxy mit gleicher Origin (empfohlen) brauchst du oft **kein** CORS.
 
-Wenn du die Seite unter einer anderen Origin öffnest (andere IP/Hostname ohne Proxy), Origins setzen — Alias `ALLOWED_ORIGINS` oder `CORS_ORIGINS`:
+Wenn du die Seite unter einer anderen Origin öffnest (andere IP/Hostname ohne Proxy), Origins setzen — `CORS_ORIGINS` und/oder `ALLOWED_ORIGINS` (die API wertet beide; in der Compose kein nested `${…:-${…}}`, das bricht Zima):
 
 ```env
-ALLOWED_ORIGINS=http://192.168.178.33:4000,http://localhost:4000,http://127.0.0.1:4000
+CORS_ORIGINS=http://192.168.178.33:4000,http://localhost:4000,http://127.0.0.1:4000
 # Reverse Proxy Beispiel:
+# CORS_ORIGINS=https://einkauf.home,http://localhost:4000
 # ALLOWED_ORIGINS=https://einkauf.home,http://localhost:4000
 # COOKIE_SECURE=true
 ```
@@ -176,4 +177,5 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 - Backups liegen im Docker-Volume `einkauf-backups` und lassen sich im Admin-Bereich verwalten.
 - Syntax wie `${WEB_PORT:-4000}:80` unter ZimaOS **nicht** verwenden (Fehler „Ungültige Ports: -4000“).
 - Images müssen in GHCR **öffentlich** sein. Nach dem ersten Actions-Lauf ggf. unter GitHub → Packages die Sichtbarkeit auf Public stellen.
-- Zima/CasaOS lesen den Block `x-casaos` (Icon-URL, Haupt-Service `einkauf-web`, `port_map: "4000"`). Plain Docker und Proxmox ignorieren diesen Block. Die Kachel kann `:4000` zeigen — im Browser darfst du trotzdem `einkauf.home` nutzen.
+- Zima/CasaOS lesen den **top-level**-Block `x-casaos` (Icon-URL, Haupt-Service `einkauf-web`, `port_map: "4000"`). Plain Docker und Proxmox ignorieren diesen Block. Die Kachel kann `:4000` zeigen — im Browser darfst du trotzdem `einkauf.home` nutzen.
+- **Nicht** in die Compose schreiben (bricht Zima Custom-App Import/Update mit „invalid user override…“): `x-casaos` unter einzelnen Services, Shell-`command` mit `$$`, `depends_on.restart`, nested `${a:-${b:-…}}`, spitze Klammern `<>` in Tips. Workaround bei dem Fehler: frische Compose von `main` (Raw) neu einfügen oder per Terminal `sudo docker compose pull && sudo docker compose up -d`.
