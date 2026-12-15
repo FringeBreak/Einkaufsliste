@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased – UI-Überlagerung + Proxy-Host (2026-12-15)
+
+### Behoben
+- **Markt-Seite:** Header (Zurück + Marktname) wieder in einer Zeile; Overflow-Menü (⋯) liegt über dem Listeninhalt (`z-index`), ohne Layout-Kollision
+- **Katalog:** CSS-Grid für Pflege-Zeilen korrigiert — „Bearbeiten“ / „+ Hinzufügen“ überlagern Metadaten (z. B. Sonstiges · Aldi) nicht mehr
+
+### Geändert
+- **Proxy-freundlich:** relative `/api`-URLs bleiben; `ALLOWED_ORIGINS` als Alias zu `CORS_ORIGINS`; `COOKIE_SECURE` in Compose; kein erzwungener öffentlicher Host (Port 4000 intern)
+- Kurz-Doku: [docs/reverse-proxy.md](docs/reverse-proxy.md), Hinweise in INSTALLATION / README / `.env.example`
+
 ## Unreleased – Themes + Einkauf A (2026-12-15)
 
 ### Geändert

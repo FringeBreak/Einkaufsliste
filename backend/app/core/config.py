@@ -11,9 +11,14 @@ class Settings(BaseSettings):
     session_hours: int = 168
     max_failed_pin_attempts: int = 5
     lockout_minutes: int = 15
+    # Browser-Origins (kommagetrennt). Alias: ALLOWED_ORIGINS.
+    # Hinter Reverse Proxy (z. B. https://einkauf.home) denselben Host eintragen —
+    # bei Same-Origin über Nginx/Caddy oft optional, aber unschädlich.
     cors_origins: str = "http://localhost:4000"
+    allowed_origins: str = ""
     media_root: str = "data/media"
     cookie_name: str = "einkauf_session"
+    # Hinter HTTPS-Proxy (Caddy/Traefik) auf true setzen.
     cookie_secure: bool = False
     cookie_samesite: str = "lax"
 
@@ -37,7 +42,9 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         # Never allow wildcard with credentialed cookies.
-        origins = [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+        # ALLOWED_ORIGINS wins when set (env alias for clearer Proxy-Docs).
+        raw = (self.allowed_origins or self.cors_origins or "").strip()
+        origins = [o.strip() for o in raw.split(",") if o.strip()]
         return [o for o in origins if o != "*"]
 
     @property

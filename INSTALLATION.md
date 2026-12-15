@@ -1,7 +1,8 @@
 # Installation (Docker)
 
-Ziel: Die Einkaufsliste unter **Port 4000** im Browser erreichen  
-(Beispiel: `http://localhost:4000` oder `http://192.168.x.x:4000`).
+Ziel: Die Einkaufsliste im Browser erreichen. Intern lauscht die UI auf **Port 4000**.  
+Beispiele: `http://localhost:4000`, `http://192.168.x.x:4000` oder über Reverse Proxy `https://einkauf.home`.  
+Es gibt **keinen festen Pflicht-Host** — Hostname und Base-URL sind frei (Proxy-freundlich).
 
 Gilt für **ZimaOS, Proxmox, plain Docker** und ähnliche Hosts — ein Weg für alle.
 
@@ -137,13 +138,19 @@ In `.env` z. B. setzen:
 
 Dann erneut `docker compose up -d` (oder in Zima die Umgebungsvariablen der Custom App anpassen).
 
-`CORS_ORIGINS` anpassen, wenn du über die LAN-IP zugreifst (sonst kann die Seite laden, API-Aufrufe aber scheitern), z. B.:
+Frontend nutzt **relative** `/api`-URLs. Hinter einem Reverse Proxy mit gleicher Origin (empfohlen) brauchst du oft **kein** CORS.
+
+Wenn du die Seite unter einer anderen Origin öffnest (andere IP/Hostname ohne Proxy), Origins setzen — Alias `ALLOWED_ORIGINS` oder `CORS_ORIGINS`:
 
 ```env
-CORS_ORIGINS=http://192.168.178.33:4000,http://localhost:4000,http://127.0.0.1:4000
+ALLOWED_ORIGINS=http://192.168.178.33:4000,http://localhost:4000,http://127.0.0.1:4000
+# Reverse Proxy Beispiel:
+# ALLOWED_ORIGINS=https://einkauf.home,http://localhost:4000
+# COOKIE_SECURE=true
 ```
 
-Port ist fest **`4000`** (Host → Container-Port 80). Anderen Port: in `docker-compose.yml` bei `published` und bei `x-casaos.port_map` dieselbe Zahl setzen.
+Interner Port bleibt **`4000`** (Host → Container-Port 80). Anderen Port: in `docker-compose.yml` bei `published` und bei `x-casaos.port_map` dieselbe Zahl setzen.  
+Reverse Proxy: [docs/reverse-proxy.md](docs/reverse-proxy.md).
 
 ## Updates
 
@@ -164,9 +171,9 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 
 ## Hinweise
 
-- PostgreSQL ist **nicht** von außen erreichbar — nur die Web-Oberfläche auf Port 4000.
+- PostgreSQL ist **nicht** von außen erreichbar — nur die Web-Oberfläche (intern Port 4000, oder dein Proxy-Hostname).
 - Push-Benachrichtigungen brauchen oft **HTTPS**; ohne VAPID-Schlüssel bleibt Push aus (App funktioniert trotzdem).
 - Backups liegen im Docker-Volume `einkauf-backups` und lassen sich im Admin-Bereich verwalten.
 - Syntax wie `${WEB_PORT:-4000}:80` unter ZimaOS **nicht** verwenden (Fehler „Ungültige Ports: -4000“).
 - Images müssen in GHCR **öffentlich** sein. Nach dem ersten Actions-Lauf ggf. unter GitHub → Packages die Sichtbarkeit auf Public stellen.
-- Zima/CasaOS lesen den Block `x-casaos` (Icon-URL, Haupt-Service `einkauf-web`, `port_map: "4000"`). Plain Docker und Proxmox ignorieren diesen Block.
+- Zima/CasaOS lesen den Block `x-casaos` (Icon-URL, Haupt-Service `einkauf-web`, `port_map: "4000"`). Plain Docker und Proxmox ignorieren diesen Block. Die Kachel kann `:4000` zeigen — im Browser darfst du trotzdem `einkauf.home` nutzen.
