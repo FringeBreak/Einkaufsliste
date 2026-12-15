@@ -54,15 +54,29 @@ sudo docker logs einkauf-api --tail 50
 
 Wenn noch eine alte Instanz läuft (Container oft `einkauf-web` / graue Kachel ohne Icon):
 
-1. Alte Custom App in der Zima-UI **deinstallieren** (oder Container stoppen/entfernen).  
-   Volumes behalten, wenn Daten bleiben sollen — in der UI „Daten behalten“, bzw. Terminal: Compose `down` **ohne** `-v`.
-2. Frische `docker-compose.yml` von GitHub holen (**Raw** von `main`, nicht eine alte Kopie):  
+1. Alte Custom App in der Zima-UI **deinstallieren** (oder Container stoppen/entfernen).
+2. **Wichtig bei Beta / neuem Compose-Default-Passwort:** Das Volume `einkauf-db-data` löschen, sonst bleibt das **alte** DB-Passwort und die API scheitert mit `password authentication failed`.  
+   Media/Backups kannst du behalten (`einkauf-media`, `einkauf-backups`).
+   ```bash
+   sudo docker stop einkauf-web einkauf-api einkauf-db 2>/dev/null
+   sudo docker rm einkauf-web einkauf-api einkauf-db 2>/dev/null
+   sudo docker volume rm einkauf-db-data
+   ```
+   Daten **behalten** und Passwort war schon gesetzt: Volume nicht löschen — stattdessen `POSTGRES_PASSWORD` (und damit `DATABASE_URL`) auf das **alte** Passwort setzen.
+3. Frische `docker-compose.yml` von GitHub holen (**Raw** von `main`, nicht eine alte Kopie):  
    https://raw.githubusercontent.com/FringeBreak/Einkaufsliste/main/docker-compose.yml
-3. **Custom App** → Compose importieren → Inhalt einfügen → Installieren.  
+4. **Custom App** → Compose importieren → Inhalt einfügen → Installieren/**Starten**.  
    Erwartung: Kachel mit Einkaufsliste-Icon, Port **4000**.
-4. Ersten Start abwarten (Images laden, oft 1–3 Minuten) → Browser: `http://<zima-ip>:4000`
+5. Ersten Start abwarten (Images laden, oft 1–3 Minuten) → Browser: `http://<zima-ip>:4000`
 
 Hinweis zum Files Browser: Die App speichert Daten in **Docker-Volumes** (`einkauf-db-data`, `einkauf-media`, `einkauf-backups`), nicht als normale Dateien im App-Ordner. Ein fast leerer App-Ordner ist deshalb normal.
+
+### Fehler: `password authentication failed for user "einkauf"`
+
+Postgres speichert das Passwort **nur beim ersten Anlegen** des Volumes. Spätere Compose-Defaults ändern es nicht.
+
+- **Beta / frischer Start (Daten weg ok):** Volume `einkauf-db-data` wie oben löschen, Stack neu starten.
+- **Daten behalten:** Altes Passwort als `POSTGRES_PASSWORD` setzen (Zima-Umgebungsvariablen oder `.env`), exakt wie beim ersten Init — User bleibt `einkauf`.
 
 ## Optional: eigene Geheimnisse (Fortgeschritten)
 
@@ -74,7 +88,7 @@ cp .env.example .env
 
 In `.env` z. B. setzen:
 
-- `POSTGRES_PASSWORD` — eigenes Passwort  
+- `POSTGRES_PASSWORD` — eigenes Passwort (**nur wirksam bei neuem** `einkauf-db-data`; bei bestehendem Volume muss es zum alten Passwort passen)  
 - `SECRET_KEY` — langer Zufallstext (`openssl rand -hex 32`)
 
 Dann erneut `docker compose up -d` (oder in Zima die Umgebungsvariablen der Custom App anpassen).
