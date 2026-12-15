@@ -8,6 +8,7 @@
 - API wartet auf Postgres (`pg_isready`-Schleife) und hat längeren Healthcheck-`start_period`
 - `docker-compose.host.yml`: gleiches `x-casaos` + weichere Depends — Fallback wenn Bridge API↔DB blockiert
 - Doku/Checkliste für Zima: Container, `0.0.0.0:4000`, Logs, Host-Compose
+- Klar dokumentiert: `password authentication failed` = altes Volume `einkauf-db-data` vs. neues Default-Passwort — Volume reset oder Passwort angleichen
 
 ## 1.0.1 – ZimaOS Custom-App Start + Icon (2026-12-15)
 

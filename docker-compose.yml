@@ -32,6 +32,9 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-einkauf}
+      # Applied ONLY on first init of volume einkauf-db-data. An older volume keeps its
+      # original password — API then fails with "password authentication failed".
+      # Fix: align POSTGRES_PASSWORD, or wipe: docker volume rm einkauf-db-data
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-einkauf-home-lan-db-pass-change-me}
       POSTGRES_DB: ${POSTGRES_DB:-einkaufsliste}
     volumes:
@@ -190,13 +193,15 @@ x-casaos:
       en_US: >
         First start pulls three images and can take a few minutes. Keep port 4000 free.
         Then open http://<your-host>:4000 and create the administrator.
-        If the page never loads (connection refused), check that einkauf-web is running
-        and shows 0.0.0.0:4000 — or use docker-compose.host.yml.
+        If connection refused: check einkauf-web is up and shows 0.0.0.0:4000.
+        API log "password authentication failed": old DB volume — remove einkauf-db-data
+        (fresh beta start) or set POSTGRES_PASSWORD to the password used at first init.
       de_DE: >
         Der erste Start lädt drei Images und kann einige Minuten dauern. Port 4000 muss frei sein.
         Danach http://<dein-host>:4000 öffnen und den Administrator anlegen.
-        Bei „Verbindung abgelehnt“: prüfen ob einkauf-web läuft und 0.0.0.0:4000 zeigt —
-        sonst docker-compose.host.yml nutzen.
+        Bei „Verbindung abgelehnt“: prüfen ob einkauf-web läuft und 0.0.0.0:4000 zeigt.
+        API-Log „password authentication failed“: altes Volume — einkauf-db-data löschen
+        (Beta-Neustart) oder POSTGRES_PASSWORD an das alte Passwort anpassen.
   website: https://github.com/FringeBreak/Einkaufsliste
   repo: https://github.com/FringeBreak/Einkaufsliste
   docs: https://github.com/FringeBreak/Einkaufsliste/blob/main/INSTALLATION.md

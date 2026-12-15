@@ -15,6 +15,7 @@ services:
     network_mode: host
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-einkauf}
+      # Only on first init of volume einkauf-db-data (see docker-compose.yml comment).
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-einkauf-home-lan-db-pass-change-me}
       POSTGRES_DB: ${POSTGRES_DB:-einkaufsliste}
     command:
