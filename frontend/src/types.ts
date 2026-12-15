@@ -14,7 +14,7 @@ export type Unit =
   | 'rolle'
   | 'paar'
 
-export type ThemePack = 'frischmarkt' | 'kuehlregal' | 'familienzettel'
+export type ThemePack = 'frischmarkt' | 'ladenlicht' | 'familienkueche'
 
 export interface Profile {
   id: number

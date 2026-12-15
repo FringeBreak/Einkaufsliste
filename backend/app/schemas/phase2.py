@@ -115,6 +115,8 @@ class ShoppingPresenceOut(BaseModel):
 
 class ShoppingStartIn(BaseModel):
     store_id: int
+    # Skip push when presence is implied by the demand list (no „Einkauf starten“).
+    quiet: bool = False
 
 
 class ShoppingModeOut(BaseModel):

@@ -1,13 +1,13 @@
 import { useEffect } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useParams } from 'react-router-dom'
 import { useAuth } from './hooks/useAuth'
-import { THEME_PACKS, useTheme, type ThemePack } from './hooks/useTheme'
+import { useTheme } from './hooks/useTheme'
+import { normalizeThemePack } from './lib/themePacks'
 import { SetupPage } from './pages/SetupPage'
 import { LoginPage } from './pages/LoginPage'
 import { HomePage } from './pages/HomePage'
 import { StoreListPage } from './pages/StoreListPage'
 import { AddItemPage } from './pages/AddItemPage'
-import { ShoppingModePage } from './pages/ShoppingModePage'
 import { AdminPage } from './pages/AdminPage'
 import { ScanPage } from './pages/ScanPage'
 import { VoicePage } from './pages/VoicePage'
@@ -18,12 +18,15 @@ function ThemeSync() {
   const { profile } = useAuth()
   const { pack, setPack } = useTheme()
   useEffect(() => {
-    const next = profile?.theme_pack
-    if (next && THEME_PACKS.includes(next as ThemePack) && next !== pack) {
-      setPack(next as ThemePack)
-    }
+    const next = normalizeThemePack(profile?.theme_pack)
+    if (next && next !== pack) setPack(next)
   }, [profile?.theme_pack, pack, setPack])
   return null
+}
+
+function ShopRedirect() {
+  const { storeId } = useParams()
+  return <Navigate to={`/stores/${storeId ?? ''}`} replace />
 }
 
 function Gate({ children }: { children: React.ReactNode }) {
@@ -52,7 +55,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/stores/:storeId" element={<StoreListPage />} />
-        <Route path="/shop/:storeId" element={<ShoppingModePage />} />
+        <Route path="/shop/:storeId" element={<ShopRedirect />} />
         <Route path="/add" element={<AddItemPage />} />
         <Route path="/scan" element={<ScanPage />} />
         <Route path="/voice" element={<VoicePage />} />

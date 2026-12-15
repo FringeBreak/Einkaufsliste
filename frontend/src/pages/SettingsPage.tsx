@@ -6,7 +6,8 @@ import { api, ApiError } from '../api/client'
 import { AppChrome } from '../components/AppChrome'
 import { BottomNav } from '../components/BottomNav'
 import { useAuth } from '../hooks/useAuth'
-import { THEME_PACKS, useTheme, type ThemePack } from '../hooks/useTheme'
+import { useTheme, type ThemePack } from '../hooks/useTheme'
+import { THEME_PACKS, normalizeThemePack } from '../lib/themePacks'
 import { disablePush, enablePush, pushSupported } from '../lib/pushClient'
 
 interface Prefs {
@@ -32,17 +33,17 @@ const PACK_META: Record<ThemePack, { titleKey: string; hintKey: string; image: s
   frischmarkt: {
     titleKey: 'themeFrischmarkt',
     hintKey: 'themeFrischmarktHint',
-    image: '/themes/theme-a-frischmarkt.jpg',
+    image: '/themes/theme-preview-frischmarkt-klar.png',
   },
-  kuehlregal: {
-    titleKey: 'themeKuehlregal',
-    hintKey: 'themeKuehlregalHint',
-    image: '/themes/theme-b-kuehlregal-nacht.jpg',
+  ladenlicht: {
+    titleKey: 'themeLadenlicht',
+    hintKey: 'themeLadenlichtHint',
+    image: '/themes/theme-preview-ladenlicht.png',
   },
-  familienzettel: {
-    titleKey: 'themeFamilienzettel',
-    hintKey: 'themeFamilienzettelHint',
-    image: '/themes/theme-c-familienzettel.jpg',
+  familienkueche: {
+    titleKey: 'themeFamilienkueche',
+    hintKey: 'themeFamilienkuecheHint',
+    image: '/themes/theme-preview-familienkueche.png',
   },
 }
 
@@ -55,10 +56,8 @@ export function SettingsPage() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    const fromProfile = profile?.theme_pack
-    if (fromProfile && THEME_PACKS.includes(fromProfile as ThemePack) && fromProfile !== pack) {
-      setPack(fromProfile as ThemePack)
-    }
+    const fromProfile = normalizeThemePack(profile?.theme_pack)
+    if (fromProfile && fromProfile !== pack) setPack(fromProfile)
     // only sync when profile theme changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.theme_pack])

@@ -266,7 +266,7 @@ export function CatalogPage() {
         onLogout={() => void logout()}
       />
 
-      {pack === 'familienzettel' ? <div className="catalog-motif" aria-hidden /> : null}
+      {pack === 'familienkueche' ? <div className="catalog-motif" aria-hidden /> : null}
 
       <header className="catalog-header">
         <Link to="/" className="muted catalog-back">

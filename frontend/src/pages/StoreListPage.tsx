@@ -4,17 +4,19 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError } from '../api/client'
 import { useAuth } from '../hooks/useAuth'
+import { useStorePresence } from '../hooks/useStorePresence'
 import { useTheme } from '../hooks/useTheme'
 import { AppChrome } from '../components/AppChrome'
 import { BottomNav } from '../components/BottomNav'
 import { ItemCard } from '../components/ItemCard'
+import { PresenceHint } from '../components/PresenceHint'
 import {
   ProductPreviewSheet,
   type ProductPreviewTarget,
 } from '../components/ProductPreviewSheet'
 import { listLocalItems, mutateItemLocal, trySyncIfOnline } from '../lib/syncEngine'
 import { localDb } from '../lib/db'
-import type { ItemStatus, ShoppingItemV2, StoreSummary } from '../types'
+import type { HomeData, ItemStatus, ShoppingItemV2, ShoppingPresence, StoreSummary } from '../types'
 
 export function StoreListPage() {
   const { storeId } = useParams()
@@ -26,6 +28,8 @@ export function StoreListPage() {
   const queryClient = useQueryClient()
   const [view, setView] = useState<ItemStatus>('open')
   const [preview, setPreview] = useState<ProductPreviewTarget | null>(null)
+
+  useStorePresence(id, Number.isFinite(id) && id > 0)
 
   const storesQuery = useQuery({
     queryKey: ['stores'],
@@ -49,6 +53,21 @@ export function StoreListPage() {
     },
   })
   const store = storesQuery.data?.find((s) => s.id === id)
+
+  const presenceQuery = useQuery({
+    queryKey: ['shopping-presence'],
+    queryFn: async (): Promise<ShoppingPresence[]> => {
+      try {
+        if (navigator.onLine) return await api.get<ShoppingPresence[]>('/api/shopping/presence')
+      } catch {
+        /* ignore */
+      }
+      const home = queryClient.getQueryData<HomeData>(['home'])
+      return home?.presence ?? []
+    },
+    enabled: Number.isFinite(id),
+    refetchInterval: 10000,
+  })
 
   const itemsQuery = useQuery({
     queryKey: ['items', id, view],
@@ -96,6 +115,7 @@ export function StoreListPage() {
       await queryClient.invalidateQueries({ queryKey: ['items'] })
       await queryClient.invalidateQueries({ queryKey: ['home'] })
       await queryClient.invalidateQueries({ queryKey: ['stores'] })
+      await queryClient.invalidateQueries({ queryKey: ['shopping-presence'] })
     },
   })
 
@@ -140,10 +160,9 @@ export function StoreListPage() {
           ←
         </Link>
         <h1 className="brand store-brand-title">{store?.name ?? '…'}</h1>
-        <Link to={`/shop/${id}`} className="btn store-start-btn">
-          {t('startShopping')}
-        </Link>
       </header>
+
+      <PresenceHint presence={presenceQuery.data} selfId={profile?.id} />
 
       <section className="section store-list-section">
         <div className="store-list-frame">

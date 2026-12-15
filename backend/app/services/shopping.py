@@ -95,7 +95,9 @@ def active_presence(db: Session) -> list[ShoppingPresenceOut]:
     return out
 
 
-def start_shopping(db: Session, profile: Profile, store_id: int) -> ShoppingSession:
+def start_shopping(
+    db: Session, profile: Profile, store_id: int, *, quiet: bool = False
+) -> ShoppingSession:
     assert_guest_may_shop(db, profile)
     store = db.get(Store, store_id)
     if store is None or not store.is_active or store.deleted_at is not None:
@@ -123,21 +125,22 @@ def start_shopping(db: Session, profile: Profile, store_id: int) -> ShoppingSess
         action="shopping_start",
         entity_type="store",
         entity_id=store.id,
-        detail=store.name,
+        detail=store.name if not quiet else f"{store.name} (quiet)",
     )
     db.commit()
     db.refresh(session)
-    try:
-        from app.services import push as push_service
+    if not quiet:
+        try:
+            from app.services import push as push_service
 
-        push_service.notify_shopping_started(
-            db,
-            profile_name=profile.name,
-            store_name=store.name,
-            actor_id=profile.id,
-        )
-    except Exception:  # noqa: BLE001
-        pass
+            push_service.notify_shopping_started(
+                db,
+                profile_name=profile.name,
+                store_name=store.name,
+                actor_id=profile.id,
+            )
+        except Exception:  # noqa: BLE001
+            pass
     return session
 
 

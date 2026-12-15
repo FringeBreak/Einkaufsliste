@@ -40,8 +40,8 @@ describe('ItemCard', () => {
     expect(screen.getByText(/Angefragt von: Sascha/)).toBeInTheDocument()
   })
 
-  it('renders shelf photo media for kuehlregal', () => {
-    const { container } = render(wrap(<ItemCard item={item} variant="kuehlregal" />))
+  it('renders shelf photo media for ladenlicht', () => {
+    const { container } = render(wrap(<ItemCard item={item} variant="ladenlicht" />))
     const img = container.querySelector('.shelf-media img')
     expect(img).toBeTruthy()
     expect(img?.getAttribute('src')).toBeTruthy()
@@ -70,7 +70,7 @@ describe('ItemCard', () => {
   it('renders dense row with Erledigt action', () => {
     const onPurchase = vi.fn()
     const { container } = render(
-      wrap(<ItemCard item={item} variant="kuehlregal" dense onPurchase={onPurchase} />),
+      wrap(<ItemCard item={item} variant="ladenlicht" dense onPurchase={onPurchase} />),
     )
     expect(container.querySelector('.dense-row')).toBeTruthy()
     expect(container.querySelector('.dense-thumb')).toBeTruthy()

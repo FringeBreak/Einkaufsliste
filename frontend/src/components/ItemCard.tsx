@@ -98,9 +98,9 @@ export function ItemCard({
       </div>
     ) : null
 
-  if (theme === 'kuehlregal') {
+  if (theme === 'ladenlicht') {
     return (
-      <article className="shelf-card item-card item-card-kuehlregal">
+      <article className="shelf-card item-card item-card-ladenlicht">
         <button type="button" className="shelf-media shelf-open" onClick={openDetail} disabled={!onOpenDetail}>
           <img src={motif} alt="" width={800} height={400} loading="lazy" />
           <div className="fade" aria-hidden />
@@ -123,11 +123,11 @@ export function ItemCard({
     )
   }
 
-  if (theme === 'familienzettel') {
+  if (theme === 'familienkueche') {
     const qtyNum = String(item.quantity).replace(/[^\d.,]/g, '') || '1'
     const badgeTone = item.urgency === 'urgent' ? 'o' : item.urgency === 'soon' ? 'g' : 'b'
     return (
-      <article className="slip item-card item-card-familienzettel">
+      <article className="slip item-card item-card-familienkueche">
         <button type="button" className="slip-open" onClick={openDetail} disabled={!onOpenDetail}>
           <img src={motif} alt="" width={200} height={200} loading="lazy" />
           <div className="grow">
