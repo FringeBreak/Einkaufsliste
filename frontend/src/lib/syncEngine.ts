@@ -438,6 +438,10 @@ export async function buildHomeFromLocal(): Promise<HomeData> {
 export async function listLocalItems(storeId: number, status: string): Promise<ShoppingItemV2[]> {
   const store = await localDb.stores.filter((s) => s.id === storeId).first()
   const items = await localDb.items.toArray()
+  const products = await localDb.products.toArray()
+  const productById = new Map(
+    products.filter((p) => p.id != null && !p.deletedAt).map((p) => [p.id as number, p]),
+  )
   return items
     .filter((i) => {
       if (i.deletedAt) return false
@@ -446,31 +450,36 @@ export async function listLocalItems(storeId: number, status: string): Promise<S
       if (status === 'open') return i.status === 'open' || i.status === 'not_found'
       return i.status === status
     })
-    .map((i) => ({
-      id: i.id ?? -1,
-      sync_uuid: i.syncUuid,
-      name: i.name,
-      quantity: i.quantity,
-      unit: i.unit,
-      urgency: i.urgency,
-      status: i.status,
-      notes: i.notes,
-      store_id: i.storeId ?? storeId,
-      store_name: i.storeName ?? store?.name,
-      category_id: i.categoryId,
-      category_name: i.categoryName,
-      requester: i.requesterId
-        ? { id: i.requesterId, name: i.requesterName ?? '?', role: 'user' as const }
-        : null,
-      buyer: i.buyerId ? { id: i.buyerId, name: i.buyerName ?? '?', role: 'user' as const } : null,
-      purchased_at: i.purchasedAt,
-      archived_at: i.archivedAt,
-      not_found_at: i.notFoundAt,
-      price: i.price,
-      created_at: i.createdAt,
-      updated_at: i.updatedAt,
-      version: i.version,
-    }))
+    .map((i) => {
+      const product = i.productId != null ? productById.get(i.productId) : undefined
+      return {
+        id: i.id ?? -1,
+        sync_uuid: i.syncUuid,
+        name: i.name,
+        quantity: i.quantity,
+        unit: i.unit,
+        urgency: i.urgency,
+        status: i.status,
+        notes: i.notes,
+        store_id: i.storeId ?? storeId,
+        store_name: i.storeName ?? store?.name,
+        category_id: i.categoryId,
+        category_name: i.categoryName,
+        product_id: i.productId ?? null,
+        image_url: product?.imageUrl ?? null,
+        requester: i.requesterId
+          ? { id: i.requesterId, name: i.requesterName ?? '?', role: 'user' as const }
+          : null,
+        buyer: i.buyerId ? { id: i.buyerId, name: i.buyerName ?? '?', role: 'user' as const } : null,
+        purchased_at: i.purchasedAt,
+        archived_at: i.archivedAt,
+        not_found_at: i.notFoundAt,
+        price: i.price,
+        created_at: i.createdAt,
+        updated_at: i.updatedAt,
+        version: i.version,
+      }
+    })
 }
 
 export async function createItemOffline(input: {

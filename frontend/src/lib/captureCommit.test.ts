@@ -3,6 +3,7 @@ import type { CaptureDraft } from '../components/CaptureConfirmSheet'
 
 const apiPost = vi.fn()
 const apiGet = vi.fn()
+const apiPatch = vi.fn()
 const apiUpload = vi.fn()
 const createItemOffline = vi.fn()
 const trySyncIfOnline = vi.fn()
@@ -19,6 +20,7 @@ vi.mock('../api/client', () => ({
   api: {
     post: (...args: unknown[]) => apiPost(...args),
     get: (...args: unknown[]) => apiGet(...args),
+    patch: (...args: unknown[]) => apiPatch(...args),
     upload: (...args: unknown[]) => apiUpload(...args),
   },
 }))
@@ -68,9 +70,14 @@ describe('commitCaptureDraft', () => {
   })
 
   it('posts item online when API succeeds', async () => {
+    apiPatch.mockResolvedValueOnce({ id: 42 })
     apiPost.mockResolvedValueOnce({ id: 9 })
     const result = await commitCaptureDraft(draft(), profile)
     expect(result.offline).toBe(false)
+    expect(apiPatch).toHaveBeenCalledWith(
+      '/api/products/42',
+      expect.objectContaining({ name: 'Milch' }),
+    )
     expect(apiPost).toHaveBeenCalledWith(
       '/api/items',
       expect.objectContaining({ name: 'Milch', product_id: 42, store_id: 1 }),
@@ -79,6 +86,7 @@ describe('commitCaptureDraft', () => {
   })
 
   it('falls back to Dexie when item API fails (no thrown error)', async () => {
+    apiPatch.mockResolvedValueOnce({ id: 42 })
     apiPost.mockRejectedValueOnce(new ApiError(400, 'Geschäft nicht gefunden.'))
     const result = await commitCaptureDraft(draft(), profile)
     expect(result.offline).toBe(true)
@@ -105,18 +113,29 @@ describe('commitCaptureDraft', () => {
     expect(result.offline).toBe(false)
   })
 
+  it('updates catalog product without list item when catalogOnly', async () => {
+    apiPatch.mockResolvedValueOnce({ id: 42 })
+    const result = await commitCaptureDraft(draft({ alsoOnList: false }), profile, { catalogOnly: true })
+    expect(result.offline).toBe(false)
+    expect(result.productId).toBe(42)
+    expect(apiPatch).toHaveBeenCalledWith('/api/products/42', expect.objectContaining({ name: 'Milch' }))
+    expect(apiPost).not.toHaveBeenCalled()
+  })
+
   it('saves offline when navigator is offline', async () => {
     Object.defineProperty(navigator, 'onLine', { configurable: true, value: false })
     const result = await commitCaptureDraft(draft(), profile)
     expect(result.offline).toBe(true)
     expect(createItemOffline).toHaveBeenCalled()
     expect(apiPost).not.toHaveBeenCalled()
+    expect(apiPatch).not.toHaveBeenCalled()
   })
 
   it('uploads compressed camera file when imageFile is set', async () => {
     const file = new File([new Uint8Array([1, 2, 3])], 'cam.jpg', { type: 'image/jpeg' })
     const smaller = new File([new Uint8Array([1])], 'cam.jpg', { type: 'image/jpeg' })
     compressImageForUpload.mockResolvedValueOnce(smaller)
+    apiPatch.mockResolvedValueOnce({ id: 42 })
     apiUpload.mockResolvedValueOnce({ id: 42, image_url: '/api/media/products/x.jpg' })
     apiPost.mockResolvedValueOnce({ id: 9 })
 
@@ -131,6 +150,7 @@ describe('commitCaptureDraft', () => {
   it('retries once then surfaces upload failure (no silent drop)', async () => {
     vi.useFakeTimers()
     const file = new File([new Uint8Array([9])], 'big.jpg', { type: 'image/jpeg' })
+    apiPatch.mockResolvedValueOnce({ id: 42 })
     apiUpload
       .mockRejectedValueOnce(new ApiError(413, 'Request Entity Too Large'))
       .mockRejectedValueOnce(new ApiError(413, 'Request Entity Too Large'))

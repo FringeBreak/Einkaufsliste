@@ -7,7 +7,7 @@ from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.security import utcnow
-from app.models.entities import ItemStatus, Profile, ShoppingItem, Store, Urgency
+from app.models.entities import ItemStatus, Product, Profile, ShoppingItem, Store, Urgency
 from app.schemas.common import (
     HomeOut,
     ItemCreateIn,
@@ -18,6 +18,7 @@ from app.schemas.common import (
 )
 from app.services import auth as auth_service
 from app.services.permissions import assert_guest_may_add
+from app.services.products import _public_image_url
 
 
 def _store_logo_url(store: Store) -> str | None:
@@ -28,6 +29,8 @@ def _store_logo_url(store: Store) -> str | None:
 
 
 def item_to_out(item: ShoppingItem) -> ItemOut:
+    product = getattr(item, "product", None)
+    image_url = _public_image_url(product) if isinstance(product, Product) else None
     return ItemOut(
         id=item.id,
         sync_uuid=item.sync_uuid,
@@ -46,6 +49,8 @@ def item_to_out(item: ShoppingItem) -> ItemOut:
         created_at=item.created_at,
         updated_at=item.updated_at,
         version=item.version,
+        product_id=item.product_id,
+        image_url=image_url,
     )
 
 
@@ -54,6 +59,7 @@ def _item_query(db: Session):
         joinedload(ShoppingItem.store),
         joinedload(ShoppingItem.requester),
         joinedload(ShoppingItem.buyer),
+        joinedload(ShoppingItem.product),
     ).where(ShoppingItem.deleted_at.is_(None))
 
 

@@ -68,8 +68,6 @@ export function AdminPage() {
   const [newProfile, setNewProfile] = useState({ name: '', pin: '' })
   const [newStore, setNewStore] = useState('')
   const [newCategory, setNewCategory] = useState('')
-  const [newProduct, setNewProduct] = useState('')
-  const [barcodeEdits, setBarcodeEdits] = useState<Record<number, string>>({})
   const [storeEdits, setStoreEdits] = useState<
     Record<number, { name: string; sort_order: number; is_active: boolean }>
   >({})
@@ -627,59 +625,24 @@ export function AdminPage() {
           {tab === 'products' ? (
             <section className="section stack">
               <div className="card stack">
-                <h2>{t('newProduct')}</h2>
-                <Link to="/scan?mode=catalog" className="btn" style={{ display: 'inline-flex', justifyContent: 'center' }}>
+                <h2>{t('catalogCareTitle')}</h2>
+                <p className="muted" style={{ margin: 0 }}>
+                  {t('adminProductsMovedHint')}
+                </p>
+                <Link to="/catalog" className="btn" style={{ display: 'inline-flex', justifyContent: 'center' }}>
+                  {t('openCatalogCare')}
+                </Link>
+                <Link
+                  to="/scan?mode=catalog"
+                  className="btn btn-ghost"
+                  style={{ display: 'inline-flex', justifyContent: 'center' }}
+                >
                   {t('scanCatalog')}
                 </Link>
-                <input value={newProduct} onChange={(e) => setNewProduct(e.target.value)} />
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() =>
-                    void run(async () => {
-                      await api.post('/api/admin/products', {
-                        name: newProduct,
-                        default_unit: 'stueck',
-                        is_active: true,
-                      })
-                      setNewProduct('')
-                    })
-                  }
-                >
-                  {t('save')}
-                </button>
+                <p className="muted">
+                  {t('products')}: {(productsQuery.data ?? []).length}
+                </p>
               </div>
-              {(productsQuery.data ?? []).map((p) => (
-                <div key={p.id} className="card stack">
-                  <strong>{p.name}</strong>
-                  <div className="muted">{p.default_unit}</div>
-                  <div className="field">
-                    <label htmlFor={`bc-${p.id}`}>{t('editBarcode')}</label>
-                    <input
-                      id={`bc-${p.id}`}
-                      value={barcodeEdits[p.id] ?? p.barcode ?? ''}
-                      onChange={(e) => setBarcodeEdits((m) => ({ ...m, [p.id]: e.target.value }))}
-                      placeholder="EAN"
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    className="btn btn-ghost"
-                    onClick={() =>
-                      void run(async () => {
-                        await api.patch(`/api/admin/products/${p.id}`, {
-                          name: p.name,
-                          default_unit: p.default_unit,
-                          barcode: (barcodeEdits[p.id] ?? p.barcode ?? '').trim() || null,
-                          is_active: true,
-                        })
-                      })
-                    }
-                  >
-                    {t('saveBarcode')}
-                  </button>
-                </div>
-              ))}
             </section>
           ) : null}
 

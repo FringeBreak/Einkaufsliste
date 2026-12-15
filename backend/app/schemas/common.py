@@ -80,6 +80,9 @@ class ItemOut(BaseModel):
     created_at: datetime
     updated_at: datetime
     version: int
+    # Linked catalog product (when present) — used for list thumbnails / detail.
+    product_id: Optional[int] = None
+    image_url: Optional[str] = None
 
 
 class ItemCreateIn(BaseModel):

@@ -41,29 +41,43 @@ export async function commitCaptureDraft(
   profile: Profile | null,
   opts?: { catalogOnly?: boolean },
 ): Promise<{ offline: boolean; productId?: number | null }> {
-  if (!draft.storeId || typeof draft.storeId !== 'number') {
-    throw new Error('Geschäft wählen')
-  }
   const name = draft.name.trim()
   if (!name) throw new Error('Name erforderlich')
 
   const catalogOnly = Boolean(opts?.catalogOnly) || draft.alsoOnList === false
+  const storeId = typeof draft.storeId === 'number' ? draft.storeId : null
+  if (!catalogOnly && storeId == null) {
+    throw new Error('Geschäft wählen')
+  }
   let productId = draft.productId ?? null
 
   // Create or update catalog product when online
   if (navigator.onLine) {
-    if (!productId) {
+    const productPayload = {
+      name,
+      default_unit: draft.unit,
+      preferred_store_id: storeId,
+      category_id: draft.categoryId || null,
+      barcode: draft.barcode || null,
+      // Keep existing URL until upload replaces it — do not clear on new file pick.
+      image_url: draft.imageUrl || null,
+      source: draft.suggestionSource || (draft.barcode ? 'catalog' : 'local'),
+      is_active: true,
+    }
+
+    if (productId) {
       try {
-        const created = await api.post<{ id: number }>('/api/products', {
-          name,
-          default_unit: draft.unit,
-          preferred_store_id: draft.storeId,
-          category_id: draft.categoryId || null,
-          barcode: draft.barcode || null,
-          image_url: draft.imageFile ? null : draft.imageUrl || null,
-          source: draft.suggestionSource || (draft.barcode ? 'catalog' : 'local'),
-          is_active: true,
-        })
+        await api.patch(`/api/products/${productId}`, productPayload)
+      } catch (err) {
+        if (err instanceof TypeError) {
+          /* network */
+        } else if (catalogOnly) {
+          throw err
+        }
+      }
+    } else {
+      try {
+        const created = await api.post<{ id: number }>('/api/products', productPayload)
         productId = created.id
       } catch (err) {
         if (err instanceof ApiError && err.status === 409 && draft.barcode) {
@@ -88,12 +102,16 @@ export async function commitCaptureDraft(
     return { offline: !navigator.onLine, productId }
   }
 
+  if (storeId == null) {
+    throw new Error('Geschäft wählen')
+  }
+
   const payload = {
     name,
     quantity: draft.quantity.trim() || '1',
     unit: draft.unit as Unit,
     urgency: draft.urgency,
-    storeId: draft.storeId,
+    storeId,
     categoryId: draft.categoryId ? Number(draft.categoryId) : null,
     notes: draft.notes || null,
     productId,
