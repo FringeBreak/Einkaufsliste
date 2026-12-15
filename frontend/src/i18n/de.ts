@@ -270,7 +270,7 @@ export const de = {
   confirmRestoreBackup: 'Dieses Backup wirklich wiederherstellen? Die aktuelle Datenbank wird überschrieben.',
   backupRetention: 'Aufbewahrung',
   backupLast: 'Letztes Backup',
-  backupHint: 'Dateien liegen auch im Ordner ./backups neben der App (Docker-Volume-Mount).',
+  backupHint: 'Dateien liegen im Docker-Volume einkauf-backups (nicht als normale Dateien im App-Ordner).',
   daysShort: 'Tage',
 } as const
 

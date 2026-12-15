@@ -21,8 +21,12 @@ services:
       - -c
       - port=5432
     volumes:
-      - einkauf-db-data:/var/lib/postgresql/data
-      - ./backups:/backups
+      - type: volume
+        source: einkauf-db-data
+        target: /var/lib/postgresql/data
+      - type: volume
+        source: einkauf-backups
+        target: /backups
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER:-einkauf} -d ${POSTGRES_DB:-einkaufsliste}"]
       interval: 5s
@@ -55,8 +59,12 @@ services:
       RETAILER_LOOKUP_ENABLED: ${RETAILER_LOOKUP_ENABLED:-true}
       CATALOG_HTTP_TIMEOUT: ${CATALOG_HTTP_TIMEOUT:-6}
     volumes:
-      - einkauf-media:/data/media
-      - ./backups:/data/backups
+      - type: volume
+        source: einkauf-media
+        target: /data/media
+      - type: volume
+        source: einkauf-backups
+        target: /data/backups
     depends_on:
       einkauf-db:
         condition: service_healthy
@@ -91,3 +99,5 @@ volumes:
     name: einkauf-db-data
   einkauf-media:
     name: einkauf-media
+  einkauf-backups:
+    name: einkauf-backups

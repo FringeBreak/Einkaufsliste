@@ -18,7 +18,8 @@ Gilt für **ZimaOS, Proxmox, plain Docker** und ähnliche Hosts — ein Weg für
 2. **Starten**
    - **Terminal:** im Ordner mit der Datei: `docker compose up -d`  
      (auf ZimaOS oft mit `sudo`: `sudo docker compose up -d`)
-   - **ZimaOS / 1Panel / CasaOS:** App Store → Custom App → Compose importieren → dieselbe Datei einfügen oder hochladen → Installieren / Starten
+   - **ZimaOS / CasaOS:** App Store → **Custom App** / Compose importieren → dieselbe Datei einfügen oder hochladen → Installieren / Starten  
+     (die Datei enthält `x-casaos` mit Icon, Titel und Port **4000** — die Kachel bekommt das App-Icon automatisch)
 3. **Browser:** `http://<dein-host>:4000` — Administrator anlegen, unter Admin ein Geschäft anlegen.
 
 Keine `.env`-Datei. Kein `docker build`. Die App-Images kommen fertig von **GitHub Container Registry** (`ghcr.io`).
@@ -42,12 +43,17 @@ docker compose -f docker-compose.host.yml up -d
 
 ## Neuinstallation auf Zima (alte App ersetzen)
 
-Wenn noch eine alte Instanz mit lokalem Namen läuft (Container oft `einkauf-web`):
+Wenn noch eine alte Instanz läuft (Container oft `einkauf-web` / graue Kachel ohne Icon):
 
-1. Alte Custom App / Container stoppen und entfernen (Volumes behalten, wenn Daten bleiben sollen).  
-   Terminal-Beispiel: `sudo docker stop einkauf-web einkauf-api einkauf-db` und ggf. Compose `down` **ohne** `-v`.
-2. Neue `docker-compose.yml` von GitHub importieren (siehe oben).
-3. Starten → `http://<zima-ip>:4000`
+1. Alte Custom App in der Zima-UI **deinstallieren** (oder Container stoppen/entfernen).  
+   Volumes behalten, wenn Daten bleiben sollen — in der UI „Daten behalten“, bzw. Terminal: Compose `down` **ohne** `-v`.
+2. Frische `docker-compose.yml` von GitHub holen (**Raw** von `main`, nicht eine alte Kopie):  
+   https://raw.githubusercontent.com/FringeBreak/Einkaufsliste/main/docker-compose.yml
+3. **Custom App** → Compose importieren → Inhalt einfügen → Installieren.  
+   Erwartung: Kachel mit Einkaufsliste-Icon, Port **4000**.
+4. Ersten Start abwarten (Images laden, oft 1–3 Minuten) → Browser: `http://<zima-ip>:4000`
+
+Hinweis zum Files Browser: Die App speichert Daten in **Docker-Volumes** (`einkauf-db-data`, `einkauf-media`, `einkauf-backups`), nicht als normale Dateien im App-Ordner. Ein fast leerer App-Ordner ist deshalb normal.
 
 ## Optional: eigene Geheimnisse (Fortgeschritten)
 
@@ -70,7 +76,7 @@ Dann erneut `docker compose up -d` (oder in Zima die Umgebungsvariablen der Cust
 CORS_ORIGINS=http://192.168.1.10:4000,http://localhost:4000
 ```
 
-Port ist fest **`4000:80`**. Anderen Port: linke Seite in `docker-compose.yml` ändern (z. B. `"4001:80"`).
+Port ist fest **`4000`** (Host → Container-Port 80). Anderen Port: in `docker-compose.yml` bei `published` und bei `x-casaos.port_map` dieselbe Zahl setzen.
 
 ## Updates
 
@@ -93,6 +99,7 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 
 - PostgreSQL ist **nicht** von außen erreichbar — nur die Web-Oberfläche auf Port 4000.
 - Push-Benachrichtigungen brauchen oft **HTTPS**; ohne VAPID-Schlüssel bleibt Push aus (App funktioniert trotzdem).
-- Backups liegen unter `./backups` und lassen sich im Admin-Bereich verwalten.
+- Backups liegen im Docker-Volume `einkauf-backups` und lassen sich im Admin-Bereich verwalten.
 - Syntax wie `${WEB_PORT:-4000}:80` unter ZimaOS **nicht** verwenden (Fehler „Ungültige Ports: -4000“).
 - Images müssen in GHCR **öffentlich** sein. Nach dem ersten Actions-Lauf ggf. unter GitHub → Packages die Sichtbarkeit auf Public stellen.
+- Zima/CasaOS lesen den Block `x-casaos` (Icon-URL, Haupt-Service `einkauf-web`, `port_map: "4000"`). Plain Docker und Proxmox ignorieren diesen Block.
