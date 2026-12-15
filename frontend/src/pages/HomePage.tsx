@@ -7,7 +7,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useSync } from '../hooks/useSync'
 import { useTheme } from '../hooks/useTheme'
 import { AppChrome } from '../components/AppChrome'
-import { FabMenu } from '../components/FabMenu'
+import { BottomNav } from '../components/BottomNav'
 import { StoreLogo } from '../components/StoreLogo'
 import { buildHomeFromLocal } from '../lib/syncEngine'
 import type { HomeData, StoreSummary } from '../types'
@@ -164,7 +164,7 @@ export function HomePage() {
         </section>
       )}
 
-      <FabMenu />
+      <BottomNav />
     </div>
   )
 }

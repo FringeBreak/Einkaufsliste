@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError } from '../api/client'
-import { StatusBar } from '../components/StatusBar'
+import { AppChrome } from '../components/AppChrome'
+import { BottomNav } from '../components/BottomNav'
 import { useAuth } from '../hooks/useAuth'
 import { THEME_PACKS, useTheme, type ThemePack } from '../hooks/useTheme'
 import { disablePush, enablePush, pushSupported } from '../lib/pushClient'
@@ -152,7 +153,11 @@ export function SettingsPage() {
         </div>
       </header>
 
-      <StatusBar profileName={profile?.name} onLogout={() => void logout()} />
+      <AppChrome
+        profileName={profile?.name}
+        isAdmin={profile?.role === 'admin'}
+        onLogout={() => void logout()}
+      />
 
       <section className="section stack">
         <div className="card stack">
@@ -260,6 +265,7 @@ export function SettingsPage() {
         {message ? <p className="muted">{message}</p> : null}
         {error ? <p className="error">{error}</p> : null}
       </section>
+      <BottomNav />
     </div>
   )
 }

@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError } from '../api/client'
-import { StatusBar } from '../components/StatusBar'
+import { AppChrome } from '../components/AppChrome'
+import { BottomNav } from '../components/BottomNav'
 import { CaptureConfirmSheet, type CaptureDraft } from '../components/CaptureConfirmSheet'
 import { useAuth } from '../hooks/useAuth'
 import { commitCaptureDraft } from '../lib/captureCommit'
@@ -173,7 +174,11 @@ export function VoicePage() {
         </div>
       </header>
 
-      <StatusBar profileName={profile?.name} onLogout={() => void logout()} />
+      <AppChrome
+        profileName={profile?.name}
+        isAdmin={profile?.role === 'admin'}
+        onLogout={() => void logout()}
+      />
 
       <section className="section stack">
         {!supported ? (
@@ -239,6 +244,7 @@ export function VoicePage() {
         onCancel={() => setDraft(null)}
         onConfirm={() => void onConfirm()}
       />
+      <BottomNav />
     </div>
   )
 }

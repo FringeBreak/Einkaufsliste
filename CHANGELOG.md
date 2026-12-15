@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased – UX: Ein-Tipp Erledigt + einheitliche Navigation (2026-12-15)
+
+### Geändert
+- **Erledigt:** Ein Tipp in Markt-Liste und Einkaufsmodus — kein Preis-Dialog davor
+- **Navigation:** `AppChrome` auf den Hauptseiten; Bottom-Nav Home / Hinzufügen / Mehr (statt StatusBar-Doppelung + FAB)
+- **Admin:** Tab „Profil“ → „Nutzer“; Option „Gast sieht Preise“ entfernt (Preise kein DB-Bestandteil) + kurzer Hinweis
+
 ## 1.0.2 – Port 4000 Connection Refused (2026-12-15)
 
 ### Behoben

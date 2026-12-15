@@ -5,8 +5,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
 import { ApiError } from '../api/client'
-import { StatusBar } from '../components/StatusBar'
-
 const schema = z.object({
   adminName: z.string().min(1, 'Name erforderlich').max(80),
   pin: z.string().regex(/^\d{4,12}$/, 'PIN: 4–12 Ziffern'),
@@ -45,7 +43,6 @@ export function SetupPage() {
       <header className="topbar">
         <h1 className="brand">{t('appName')}</h1>
       </header>
-      <StatusBar />
       <section className="hero-setup">
         <h2>{t('setupTitle')}</h2>
         <p className="muted">{t('setupHint')}</p>

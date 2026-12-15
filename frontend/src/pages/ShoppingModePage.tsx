@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { api, ApiError } from '../api/client'
 import { useAuth } from '../hooks/useAuth'
 import { useWakeLock } from '../hooks/useWakeLock'
-import { StatusBar } from '../components/StatusBar'
+import { AppChrome } from '../components/AppChrome'
 import { StoreLogo } from '../components/StoreLogo'
 import { listLocalItems, mutateItemLocal, trySyncIfOnline } from '../lib/syncEngine'
 import { localDb } from '../lib/db'
@@ -33,8 +33,6 @@ export function ShoppingModePage() {
   const { profile, logout } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [priceFor, setPriceFor] = useState<string | null>(null)
-  const [price, setPrice] = useState('')
   const [sessionId, setSessionId] = useState<number | null>(null)
   const [offlineSession, setOfflineSession] = useState(false)
 
@@ -107,8 +105,8 @@ export function ShoppingModePage() {
   }, [sessionId, offlineSession])
 
   const purchaseMutation = useMutation({
-    mutationFn: async ({ item, priceValue }: { item: ShoppingItemV2; priceValue?: string }) => {
-      const priceNum = priceValue ? Number(priceValue.replace(',', '.')) : null
+    mutationFn: async (item: ShoppingItemV2) => {
+      // One tap: mark purchased immediately; price is not collected in-flow (not stored as catalog data).
       if (offlineSession || !navigator.onLine || item.id < 0) {
         await mutateItemLocal(
           item.sync_uuid,
@@ -118,14 +116,14 @@ export function ShoppingModePage() {
             buyerId: profile?.id,
             buyerName: profile?.name,
             purchasedAt: new Date().toISOString(),
-            price: priceNum,
+            price: null,
           },
-          { price: priceNum },
+          { price: null },
         )
         return
       }
       try {
-        await api.post(`/api/shopping/items/${item.id}/purchase`, { price: priceNum })
+        await api.post(`/api/shopping/items/${item.id}/purchase`, { price: null })
         void trySyncIfOnline()
       } catch (err) {
         if (err instanceof TypeError || (err instanceof ApiError && err.status >= 500)) {
@@ -137,9 +135,9 @@ export function ShoppingModePage() {
               buyerId: profile?.id,
               buyerName: profile?.name,
               purchasedAt: new Date().toISOString(),
-              price: priceNum,
+              price: null,
             },
-            { price: priceNum },
+            { price: null },
           )
           return
         }
@@ -147,8 +145,6 @@ export function ShoppingModePage() {
       }
     },
     onSuccess: async () => {
-      setPriceFor(null)
-      setPrice('')
       await queryClient.invalidateQueries({ queryKey: ['shopping-mode', id] })
       await queryClient.invalidateQueries({ queryKey: ['home'] })
     },
@@ -227,7 +223,11 @@ export function ShoppingModePage() {
         </div>
       </header>
 
-      <StatusBar profileName={profile?.name} onLogout={() => void logout()} />
+      <AppChrome
+        profileName={profile?.name}
+        isAdmin={profile?.role === 'admin'}
+        onLogout={() => void logout()}
+      />
 
       {others.length > 0 ? (
         <div className="card presence-banner" style={{ marginTop: '1rem' }}>
@@ -273,10 +273,8 @@ export function ShoppingModePage() {
                       <button
                         type="button"
                         className="btn shop-check"
-                        onClick={() => {
-                          setPriceFor(item.sync_uuid)
-                          setPrice('')
-                        }}
+                        disabled={purchaseMutation.isPending}
+                        onClick={() => purchaseMutation.mutate(item)}
                       >
                         {t('markBought')}
                       </button>
@@ -288,33 +286,6 @@ export function ShoppingModePage() {
                         {t('notFound')}
                       </button>
                     </div>
-                    {priceFor === item.sync_uuid ? (
-                      <div className="price-box stack">
-                        <label className="field">
-                          <span>{t('optionalPrice')}</span>
-                          <input
-                            inputMode="decimal"
-                            value={price}
-                            onChange={(e) => setPrice(e.target.value)}
-                            placeholder="z. B. 1,29"
-                          />
-                        </label>
-                        <div className="status-row">
-                          <button
-                            type="button"
-                            className="btn"
-                            onClick={() =>
-                              purchaseMutation.mutate({ item, priceValue: price || undefined })
-                            }
-                          >
-                            {t('confirmBought')}
-                          </button>
-                          <button type="button" className="btn btn-ghost" onClick={() => setPriceFor(null)}>
-                            {t('skipPrice')}
-                          </button>
-                        </div>
-                      </div>
-                    ) : null}
                   </article>
                 )
               })}

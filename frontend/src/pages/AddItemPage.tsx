@@ -3,7 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError } from '../api/client'
-import { StatusBar } from '../components/StatusBar'
+import { AppChrome } from '../components/AppChrome'
+import { BottomNav } from '../components/BottomNav'
 import { CaptureConfirmSheet, type CaptureDraft } from '../components/CaptureConfirmSheet'
 import { StoreLogo } from '../components/StoreLogo'
 import { useAuth } from '../hooks/useAuth'
@@ -179,7 +180,11 @@ export function AddItemPage() {
         </div>
       </header>
 
-      <StatusBar profileName={profile?.name} onLogout={() => void logout()} />
+      <AppChrome
+        profileName={profile?.name}
+        isAdmin={profile?.role === 'admin'}
+        onLogout={() => void logout()}
+      />
 
       {!online ? (
         <p className="muted" style={{ marginTop: '0.75rem' }}>
@@ -343,6 +348,7 @@ export function AddItemPage() {
         }}
         onConfirm={() => void onConfirm()}
       />
+      <BottomNav />
     </div>
   )
 }

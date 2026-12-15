@@ -5,8 +5,9 @@ import { useTranslation } from 'react-i18next'
 import { api, ApiError } from '../api/client'
 import { useAuth } from '../hooks/useAuth'
 import { useTheme } from '../hooks/useTheme'
+import { AppChrome } from '../components/AppChrome'
+import { BottomNav } from '../components/BottomNav'
 import { ItemCard } from '../components/ItemCard'
-import { FabMenu } from '../components/FabMenu'
 import { listLocalItems, mutateItemLocal, trySyncIfOnline } from '../lib/syncEngine'
 import { localDb } from '../lib/db'
 import type { ItemStatus, ShoppingItem, StoreSummary } from '../types'
@@ -15,7 +16,7 @@ export function StoreListPage() {
   const { storeId } = useParams()
   const id = Number(storeId)
   const { t } = useTranslation()
-  const { profile } = useAuth()
+  const { profile, logout } = useAuth()
   const { pack } = useTheme()
   const queryClient = useQueryClient()
   const [view, setView] = useState<ItemStatus>('open')
@@ -123,6 +124,11 @@ export function StoreListPage() {
 
   return (
     <div className={`app-shell store-pack store-pack-${pack} store-list-target95`}>
+      <AppChrome
+        profileName={profile?.name}
+        isAdmin={profile?.role === 'admin'}
+        onLogout={() => void logout()}
+      />
       <header className="store-list-header">
         <Link to="/" className="store-back" aria-label={t('home')}>
           ←
@@ -172,7 +178,7 @@ export function StoreListPage() {
         </div>
       </section>
 
-      <FabMenu />
+      <BottomNav />
     </div>
   )
 }
