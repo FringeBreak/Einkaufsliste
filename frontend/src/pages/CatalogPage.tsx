@@ -1,11 +1,15 @@
-import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError } from '../api/client'
 import { AppChrome } from '../components/AppChrome'
 import { BottomNav } from '../components/BottomNav'
 import { CaptureConfirmSheet, type CaptureDraft } from '../components/CaptureConfirmSheet'
+import {
+  ProductPreviewSheet,
+  type ProductPreviewTarget,
+} from '../components/ProductPreviewSheet'
 import { useAuth } from '../hooks/useAuth'
 import { useTheme } from '../hooks/useTheme'
 import { commitCaptureDraft } from '../lib/captureCommit'
@@ -23,6 +27,7 @@ interface CatalogRow {
   image_url?: string | null
   category_name?: string | null
   preferred_store_name?: string | null
+  notes?: string | null
 }
 
 export function CatalogPage() {
@@ -30,12 +35,15 @@ export function CatalogPage() {
   const { profile, logout } = useAuth()
   const { pack } = useTheme()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const queryClient = useQueryClient()
   const [q, setQ] = useState('')
   const [storeFilter, setStoreFilter] = useState<number | ''>('')
   const [categoryFilter, setCategoryFilter] = useState<number | ''>('')
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [draft, setDraft] = useState<CaptureDraft | null>(null)
+  const [catalogOnly, setCatalogOnly] = useState(true)
+  const [preview, setPreview] = useState<ProductPreviewTarget | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [csvBusy, setCsvBusy] = useState(false)
@@ -134,8 +142,9 @@ export function CatalogPage() {
     )
   }, [productsQuery.data, q, favoritesOnly])
 
-  const openAdd = (row?: CatalogRow | null, freeName?: string) => {
+  const openCareDraft = (row?: CatalogRow | null, freeName?: string) => {
     setError(null)
+    setCatalogOnly(true)
     setDraft({
       name: freeName?.trim() || row?.name || '',
       quantity: '1',
@@ -146,22 +155,69 @@ export function CatalogPage() {
       productId: row?.id ?? null,
       barcode: row?.barcode ?? null,
       imageUrl: row?.image_url ?? null,
-      sourceLabel: row ? t('fromCatalog') : t('freeTextAdd'),
+      sourceLabel: row ? t('editProduct') : t('newCatalogProduct'),
+      alsoOnList: false,
+    })
+  }
+
+  const openAddToList = (row: CatalogRow) => {
+    setError(null)
+    setCatalogOnly(false)
+    setDraft({
+      name: row.name,
+      quantity: '1',
+      unit: row.default_unit ?? 'stueck',
+      storeId: row.preferred_store_id ?? (typeof storeFilter === 'number' ? storeFilter : storesQuery.data?.[0]?.id ?? ''),
+      categoryId: row.category_id ?? (typeof categoryFilter === 'number' ? categoryFilter : ''),
+      urgency: 'normal',
+      productId: row.id,
+      barcode: row.barcode ?? null,
+      imageUrl: row.image_url ?? null,
+      sourceLabel: t('fromCatalog'),
       alsoOnList: true,
     })
   }
+
+  // Deep-link from list preview: /catalog?edit=<productId>
+  useEffect(() => {
+    const editId = Number(searchParams.get('edit'))
+    if (!Number.isFinite(editId) || editId <= 0) return
+    const row = (productsQuery.data ?? []).find((r) => r.id === editId)
+    if (row) {
+      openCareDraft(row)
+      setSearchParams({}, { replace: true })
+      return
+    }
+    if (!productsQuery.isFetched || !navigator.onLine) return
+    let cancelled = false
+    void api
+      .get<CatalogRow>(`/api/products/${editId}`)
+      .then((remote) => {
+        if (cancelled) return
+        openCareDraft(remote)
+        setSearchParams({}, { replace: true })
+      })
+      .catch(() => {
+        if (!cancelled) setSearchParams({}, { replace: true })
+      })
+    return () => {
+      cancelled = true
+    }
+    // Intentionally only react to edit param + product fetch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, productsQuery.data, productsQuery.isFetched])
 
   const onConfirm = async () => {
     if (!draft) return
     setBusy(true)
     setError(null)
     try {
-      await commitCaptureDraft(draft, profile)
+      await commitCaptureDraft(draft, profile, { catalogOnly })
       await queryClient.invalidateQueries({ queryKey: ['home'] })
       await queryClient.invalidateQueries({ queryKey: ['catalog-products'] })
       await queryClient.invalidateQueries({ queryKey: ['product-suggestions'] })
       setDraft(null)
-      navigate('/')
+      if (!catalogOnly) navigate('/')
     } catch (err) {
       setError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : t('errorGeneric'))
     } finally {
@@ -216,10 +272,20 @@ export function CatalogPage() {
         <Link to="/" className="muted catalog-back">
           ← {t('home')}
         </Link>
-        <h1 className="brand catalog-title">{t('catalog')}</h1>
+        <h1 className="brand catalog-title">{t('catalogCareTitle')}</h1>
+        <p className="muted catalog-care-hint">{t('catalogHint')}</p>
       </header>
 
       <section className="section stack catalog-section">
+        <div className="catalog-care-actions">
+          <button type="button" className="btn" onClick={() => openCareDraft(null, q)}>
+            {t('newCatalogProduct')}
+          </button>
+          <Link to="/scan?mode=catalog" className="btn btn-ghost">
+            {t('scanCatalog')}
+          </Link>
+        </div>
+
         <div className="catalog-search-bar">
           <span className="catalog-search-icon" aria-hidden>
             ⌕
@@ -291,9 +357,9 @@ export function CatalogPage() {
         </div>
 
         <div className="catalog-result-card">
-          <div className="catalog-col-head">
+          <div className="catalog-col-head catalog-col-head-care">
             <span>{t('productCol')}</span>
-            <span>{t('addCol')}</span>
+            <span>{t('editProduct')}</span>
           </div>
           {visibleRows.length === 0 ? (
             <p className="muted catalog-empty">{t('noSuggestions')}</p>
@@ -302,30 +368,45 @@ export function CatalogPage() {
               {visibleRows.map((row) => {
                 const thumb = motifForItem(row.name, { square: true, imageUrl: row.image_url })
                 return (
-                  <li key={row.id} className="catalog-row">
-                    <img className="catalog-thumb" src={thumb} alt="" width={48} height={48} loading="lazy" />
-                    <div className="catalog-row-text">
-                      <strong>{row.name}</strong>
-                      <span className="meta">
-                        {row.category_name ?? t('uncategorized')}
-                        {row.preferred_store_name ? ` · ${row.preferred_store_name}` : ''}
-                        {unitLabel[row.default_unit] ? ` · ${unitLabel[row.default_unit]}` : ''}
-                      </span>
-                    </div>
-                    <button type="button" className="btn-add-row" onClick={() => openAdd(row)}>
-                      + {t('addToListShort')}
+                  <li key={row.id} className="catalog-row catalog-row-care">
+                    <button
+                      type="button"
+                      className="catalog-row-open"
+                      onClick={() =>
+                        setPreview({
+                          name: row.name,
+                          imageUrl: row.image_url,
+                          productId: row.id,
+                          unit: row.default_unit,
+                          storeName: row.preferred_store_name,
+                          categoryName: row.category_name,
+                          barcode: row.barcode,
+                        })
+                      }
+                    >
+                      <img className="catalog-thumb" src={thumb} alt="" width={48} height={48} loading="lazy" />
+                      <div className="catalog-row-text">
+                        <strong>{row.name}</strong>
+                        <span className="meta">
+                          {row.category_name ?? t('uncategorized')}
+                          {row.preferred_store_name ? ` · ${row.preferred_store_name}` : ''}
+                          {unitLabel[row.default_unit] ? ` · ${unitLabel[row.default_unit]}` : ''}
+                        </span>
+                      </div>
                     </button>
+                    <div className="catalog-row-actions">
+                      <button type="button" className="btn btn-ghost btn-edit-row" onClick={() => openCareDraft(row)}>
+                        {t('editProduct')}
+                      </button>
+                      <button type="button" className="btn-add-row" onClick={() => openAddToList(row)}>
+                        + {t('addToListShort')}
+                      </button>
+                    </div>
                   </li>
                 )
               })}
             </ul>
           )}
-        </div>
-
-        <div className="catalog-free-row">
-          <button type="button" className="btn btn-ghost" onClick={() => openAdd(null, q)}>
-            {t('freeTextAdd')}
-          </button>
         </div>
 
         {isAdmin ? (
@@ -353,6 +434,7 @@ export function CatalogPage() {
 
       <CaptureConfirmSheet
         open={draft != null}
+        catalogMode={catalogOnly}
         draft={
           draft ?? {
             name: '',
@@ -360,6 +442,7 @@ export function CatalogPage() {
             unit: 'stueck',
             storeId: '',
             urgency: 'normal',
+            alsoOnList: false,
           }
         }
         stores={storesQuery.data ?? []}
@@ -372,6 +455,21 @@ export function CatalogPage() {
           setError(null)
         }}
         onConfirm={() => void onConfirm()}
+      />
+
+      <ProductPreviewSheet
+        target={preview}
+        onClose={() => setPreview(null)}
+        onEditInCatalog={(productId) => {
+          const row = (productsQuery.data ?? []).find((r) => r.id === productId)
+          setPreview(null)
+          if (row) openCareDraft(row)
+        }}
+        onAddToList={(productId) => {
+          const row = (productsQuery.data ?? []).find((r) => r.id === productId)
+          setPreview(null)
+          if (row) openAddToList(row)
+        }}
       />
       <BottomNav />
     </div>

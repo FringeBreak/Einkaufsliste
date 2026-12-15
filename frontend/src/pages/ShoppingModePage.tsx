@@ -6,9 +6,14 @@ import { api, ApiError } from '../api/client'
 import { useAuth } from '../hooks/useAuth'
 import { useWakeLock } from '../hooks/useWakeLock'
 import { AppChrome } from '../components/AppChrome'
+import {
+  ProductPreviewSheet,
+  type ProductPreviewTarget,
+} from '../components/ProductPreviewSheet'
 import { StoreLogo } from '../components/StoreLogo'
 import { listLocalItems, mutateItemLocal, trySyncIfOnline } from '../lib/syncEngine'
 import { localDb } from '../lib/db'
+import { motifForItem } from '../lib/themeMotifs'
 import { UNITS, URGENCY_META, type ShoppingItemV2 } from '../types'
 
 interface ShoppingModeData {
@@ -35,6 +40,7 @@ export function ShoppingModePage() {
   const queryClient = useQueryClient()
   const [sessionId, setSessionId] = useState<number | null>(null)
   const [offlineSession, setOfflineSession] = useState(false)
+  const [preview, setPreview] = useState<ProductPreviewTarget | null>(null)
 
   useWakeLock(true)
 
@@ -248,27 +254,45 @@ export function ShoppingModePage() {
               {items.map((item) => {
                 const unit = UNITS.find((u) => u.value === item.unit)?.label ?? item.unit
                 const urg = URGENCY_META[item.urgency]
+                const thumb = motifForItem(item.name, { square: true, imageUrl: item.image_url })
                 return (
                   <article
                     key={item.sync_uuid || item.id}
                     className={`card shop-row ${item.status === 'not_found' ? 'not-found' : ''}`}
                   >
-                    <div className="shop-row-main">
-                      <strong>{item.name}</strong>
-                      <div className="meta">
-                        {item.quantity} {unit}
-                        {item.notes ? ` · ${item.notes}` : ''}
+                    <button
+                      type="button"
+                      className="shop-row-main shop-row-open"
+                      onClick={() =>
+                        setPreview({
+                          name: item.name,
+                          imageUrl: item.image_url,
+                          productId: item.product_id,
+                          quantity: item.quantity,
+                          unit: item.unit,
+                          storeName: item.store_name,
+                          categoryName: item.category_name,
+                        })
+                      }
+                    >
+                      <img className="shop-thumb" src={thumb} alt="" width={56} height={56} loading="lazy" />
+                      <div className="shop-row-text">
+                        <strong>{item.name}</strong>
+                        <div className="meta">
+                          {item.quantity} {unit}
+                          {item.notes ? ` · ${item.notes}` : ''}
+                        </div>
+                        <div className="meta">
+                          {item.requester ? `${t('requestedBy')}: ${item.requester.name}` : null}
+                          <span className="pill" style={{ marginLeft: 8 }}>
+                            {urg.icon} {urg.label}
+                          </span>
+                          {item.status === 'not_found' ? (
+                            <span className="pill warn">{t('notFound')}</span>
+                          ) : null}
+                        </div>
                       </div>
-                      <div className="meta">
-                        {item.requester ? `${t('requestedBy')}: ${item.requester.name}` : null}
-                        <span className="pill" style={{ marginLeft: 8 }}>
-                          {urg.icon} {urg.label}
-                        </span>
-                        {item.status === 'not_found' ? (
-                          <span className="pill warn">{t('notFound')}</span>
-                        ) : null}
-                      </div>
-                    </div>
+                    </button>
                     <div className="shop-row-actions">
                       <button
                         type="button"
@@ -293,6 +317,15 @@ export function ShoppingModePage() {
           ))
         )}
       </section>
+
+      <ProductPreviewSheet
+        target={preview}
+        onClose={() => setPreview(null)}
+        onEditInCatalog={(productId) => {
+          setPreview(null)
+          navigate(`/catalog?edit=${productId}`)
+        }}
+      />
 
       <p className="muted" style={{ marginTop: '1rem' }}>
         <Link to={`/stores/${id}`}>{t('backToList')}</Link>

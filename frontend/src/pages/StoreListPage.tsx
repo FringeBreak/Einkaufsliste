@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError } from '../api/client'
 import { useAuth } from '../hooks/useAuth'
@@ -8,9 +8,13 @@ import { useTheme } from '../hooks/useTheme'
 import { AppChrome } from '../components/AppChrome'
 import { BottomNav } from '../components/BottomNav'
 import { ItemCard } from '../components/ItemCard'
+import {
+  ProductPreviewSheet,
+  type ProductPreviewTarget,
+} from '../components/ProductPreviewSheet'
 import { listLocalItems, mutateItemLocal, trySyncIfOnline } from '../lib/syncEngine'
 import { localDb } from '../lib/db'
-import type { ItemStatus, ShoppingItem, StoreSummary } from '../types'
+import type { ItemStatus, ShoppingItemV2, StoreSummary } from '../types'
 
 export function StoreListPage() {
   const { storeId } = useParams()
@@ -18,8 +22,10 @@ export function StoreListPage() {
   const { t } = useTranslation()
   const { profile, logout } = useAuth()
   const { pack } = useTheme()
+  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [view, setView] = useState<ItemStatus>('open')
+  const [preview, setPreview] = useState<ProductPreviewTarget | null>(null)
 
   const storesQuery = useQuery({
     queryKey: ['stores'],
@@ -49,7 +55,7 @@ export function StoreListPage() {
     queryFn: async () => {
       try {
         if (navigator.onLine) {
-          return await api.get<ShoppingItem[]>(`/api/items?store_id=${id}&status=${view}`)
+          return await api.get<ShoppingItemV2[]>(`/api/items?store_id=${id}&status=${view}`)
         }
       } catch {
         /* local */
@@ -60,7 +66,7 @@ export function StoreListPage() {
   })
 
   const purchaseMutation = useMutation({
-    mutationFn: async (item: ShoppingItem) => {
+    mutationFn: async (item: ShoppingItemV2) => {
       if (!navigator.onLine || item.id < 0) {
         await mutateItemLocal(item.sync_uuid, 'purchase', {
           status: 'purchased',
@@ -94,7 +100,7 @@ export function StoreListPage() {
   })
 
   const archiveMutation = useMutation({
-    mutationFn: async (item: ShoppingItem) => {
+    mutationFn: async (item: ShoppingItemV2) => {
       if (!navigator.onLine || item.id < 0) {
         await mutateItemLocal(item.sync_uuid, 'archive', {
           status: 'archived',
@@ -165,6 +171,17 @@ export function StoreListPage() {
                   item={item}
                   variant={pack}
                   dense
+                  onOpenDetail={() =>
+                    setPreview({
+                      name: item.name,
+                      imageUrl: item.image_url,
+                      productId: item.product_id,
+                      quantity: item.quantity,
+                      unit: item.unit,
+                      storeName: item.store_name,
+                      categoryName: item.category_name,
+                    })
+                  }
                   onPurchase={view === 'open' ? () => purchaseMutation.mutate(item) : undefined}
                   onArchive={
                     view !== 'archived' && view !== 'open'
@@ -177,6 +194,15 @@ export function StoreListPage() {
           </div>
         </div>
       </section>
+
+      <ProductPreviewSheet
+        target={preview}
+        onClose={() => setPreview(null)}
+        onEditInCatalog={(productId) => {
+          setPreview(null)
+          navigate(`/catalog?edit=${productId}`)
+        }}
+      />
 
       <BottomNav />
     </div>

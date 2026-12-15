@@ -210,7 +210,12 @@ export function CaptureConfirmSheet({
             type="button"
             className="btn"
             onClick={onConfirm}
-            disabled={busy || !local.name.trim() || !local.storeId}
+            disabled={
+              busy ||
+              !local.name.trim() ||
+              (!catalogMode && !local.storeId) ||
+              (catalogMode && local.alsoOnList !== false && !local.storeId)
+            }
           >
             {t('save')}
           </button>

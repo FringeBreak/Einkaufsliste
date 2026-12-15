@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased – UX: Katalog-Pflege + Listen-Vorschaubilder (2026-12-15)
+
+### Neu
+- **Vorschaubilder** in Markt-Liste und Einkaufsmodus (Katalogbild bzw. Motiv)
+- **Tipp auf Produkt** öffnet große Produktansicht; bei Katalog-Link Weiter zu Bearbeiten
+- **Katalog = Produktpflege:** anlegen/bearbeiten mit Filtern; Liste nur über „Hinzufügen“
+- Admin-Tab Produkte verweist auf den Katalog (keine Doppel-Pflege)
+
+### Geändert
+- `/api/items` liefert `product_id` + `image_url`; `GET`/`PATCH /api/products/{id}` für Katalog-Detail
+
 ## Unreleased – UX: Ein-Tipp Erledigt + einheitliche Navigation (2026-12-15)
 
 ### Geändert

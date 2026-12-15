@@ -125,6 +125,13 @@ def ensure_barcode_unique(db: Session, barcode: str | None, exclude_id: int | No
     return code
 
 
+def get_product(db: Session, product_id: int) -> Product:
+    product = db.scalar(_product_query().where(Product.id == product_id, Product.deleted_at.is_(None)))
+    if product is None:
+        raise HTTPException(status_code=404, detail="Produkt nicht gefunden.")
+    return product
+
+
 def create_or_update_with_barcode(
     db: Session,
     actor: Profile,

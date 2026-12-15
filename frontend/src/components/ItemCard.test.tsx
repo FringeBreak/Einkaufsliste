@@ -76,5 +76,21 @@ describe('ItemCard', () => {
     expect(container.querySelector('.dense-thumb')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Erledigt' })).toBeInTheDocument()
   })
+
+  it('opens product detail from dense thumb/name tap', () => {
+    const onOpenDetail = vi.fn()
+    render(
+      wrap(
+        <ItemCard
+          item={{ ...item, image_url: '/api/media/products/x.png', product_id: 9 }}
+          variant="frischmarkt"
+          dense
+          onOpenDetail={onOpenDetail}
+        />,
+      ),
+    )
+    screen.getByRole('button', { name: 'Produktansicht' }).click()
+    expect(onOpenDetail).toHaveBeenCalledTimes(1)
+  })
 })
 

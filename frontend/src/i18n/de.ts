@@ -82,10 +82,23 @@ export const de = {
   emptyNoStoresHint:
     'Noch keine Geschäfte. Lege unter Admin → Geschäfte deinen ersten Markt an, dann kannst du Artikel hinzufügen.',
   catalog: 'Katalog',
-  catalogHint: 'Produkte durchsuchen, filtern und auf die Liste setzen – auch Freitext, wenn etwas noch fehlt.',
+  catalogHint:
+    'Produktpflege: suchen, filtern, hinzufügen und bearbeiten. Auf die Einkaufsliste nur mit „Hinzufügen“.',
+  catalogCareTitle: 'Produktpflege',
+  newCatalogProduct: 'Neues Produkt',
+  editProduct: 'Bearbeiten',
+  editInCatalog: 'Im Katalog bearbeiten',
+  productPreview: 'Produktansicht',
+  loadingProduct: 'Produktdaten werden geladen…',
+  productNotLinkedHint:
+    'Dieser Listen-Eintrag ist noch keinem Katalogprodukt zugeordnet. Lege ihn unter Katalog an.',
+  close: 'Schließen',
   freeTextAdd: 'Freitext hinzufügen',
   freeTextHint: 'Name tippen und speichern – auch wenn das Produkt noch nicht in der Datenbank ist.',
   addToList: 'Auf Liste',
+  adminProductsMovedHint:
+    'Produktpflege (anlegen, bearbeiten, Bilder) liegt im Katalog – mit Suche und Filtern.',
+  openCatalogCare: 'Zum Katalog',
   csvImport: 'CSV-Import (empfohlen)',
   csvImportHint:
     'Tabelle mit Spalten name, barcode, store, category, unit. Besser als dünnes Händler-Scraping – ihr pflegt, was die Familie wirklich kauft.',

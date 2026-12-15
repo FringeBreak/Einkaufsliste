@@ -531,6 +531,34 @@ h3,
   gap: 0.75rem;
 }
 
+.shop-row-open {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+}
+
+.shop-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.shop-row-text {
+  min-width: 0;
+}
+
 .shop-row-main strong {
   font-size: 1.15rem;
 }
@@ -2107,7 +2135,7 @@ html[data-pack='kuehlregal'] .store-list-frame {
 
 .dense-row {
   display: grid;
-  grid-template-columns: 44px 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.65rem;
   padding: 0.45rem 0.65rem;
@@ -2118,6 +2146,25 @@ html[data-pack='kuehlregal'] .store-list-frame {
 
 .dense-row:last-child {
   border-bottom: none;
+}
+
+.dense-open {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+}
+
+.dense-open:disabled {
+  cursor: default;
 }
 
 .dense-thumb {
@@ -2131,6 +2178,117 @@ html[data-pack='kuehlregal'] .store-list-frame {
 
 .dense-body {
   min-width: 0;
+}
+
+.item-open-text,
+.shelf-open,
+.slip-open,
+.frisch-open {
+  display: contents;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+}
+
+.shelf-open,
+.slip-open,
+.frisch-open {
+  display: grid;
+  width: 100%;
+}
+
+.shelf-open:disabled,
+.slip-open:disabled,
+.frisch-open:disabled,
+.item-open-text:disabled {
+  cursor: default;
+}
+
+.product-preview-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.62);
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  padding: 0.75rem;
+  z-index: 85;
+}
+
+.product-preview-sheet {
+  width: min(520px, 100%);
+  max-height: min(92dvh, 760px);
+  overflow: auto;
+  animation: pop 0.28s ease both;
+  gap: 0.85rem;
+}
+
+.product-preview-hero {
+  width: 100%;
+  max-height: min(52dvh, 420px);
+  object-fit: contain;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+}
+
+.product-preview-body {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.product-preview-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.catalog-care-hint {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+}
+
+.catalog-care-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.catalog-row-care {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.catalog-row-open {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 0.65rem;
+  align-items: center;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+}
+
+.catalog-row-actions {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: stretch;
+}
+
+.btn-edit-row {
+  min-height: 40px;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.55rem;
+}
+
+.catalog-col-head-care {
+  grid-template-columns: 1fr auto;
 }
 
 .dense-body .item-name {

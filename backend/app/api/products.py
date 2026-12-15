@@ -50,6 +50,30 @@ def create_product(
     return products_service.product_to_out(product)
 
 
+@router.get("/{product_id}", response_model=ProductOut)
+def get_product(
+    product_id: int,
+    db: Session = Depends(get_db),
+    _: Profile = Depends(get_current_profile),
+) -> ProductOut:
+    product = products_service.get_product(db, product_id)
+    return products_service.product_to_out(product)
+
+
+@router.patch("/{product_id}", response_model=ProductOut)
+def update_product(
+    product_id: int,
+    payload: ProductIn,
+    db: Session = Depends(get_db),
+    profile: Profile = Depends(get_current_profile),
+) -> ProductOut:
+    """Update catalog product from Katalog Pflege (not via list „Hinzufügen“)."""
+    product = products_service.create_or_update_with_barcode(
+        db, profile, payload, product_id=product_id
+    )
+    return products_service.product_to_out(product)
+
+
 @router.post("/{product_id}/barcode", response_model=ProductOut)
 def link_barcode(
     product_id: int,
