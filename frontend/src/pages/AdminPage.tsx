@@ -4,7 +4,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError } from '../api/client'
 import { useAuth } from '../hooks/useAuth'
-import { StatusBar } from '../components/StatusBar'
+import { AppChrome } from '../components/AppChrome'
+import { BottomNav } from '../components/BottomNav'
 import { StoreLogo } from '../components/StoreLogo'
 import type { Profile, StoreSummary } from '../types'
 
@@ -178,7 +179,11 @@ export function AdminPage() {
           </h1>
         </div>
       </header>
-      <StatusBar profileName={profile.name} onLogout={() => void logout()} />
+      <AppChrome
+        profileName={profile.name}
+        isAdmin
+        onLogout={() => void logout()}
+      />
 
       {!unlocked ? (
         <section className="section card stack">
@@ -358,7 +363,6 @@ export function AdminPage() {
                 [
                   ['guest_can_add', t('guestCanAdd')],
                   ['guest_can_shop', t('guestCanShop')],
-                  ['guest_can_see_prices', t('guestCanSeePrices')],
                 ] as const
               ).map(([key, label]) => (
                 <label key={key} className="status-row">
@@ -370,8 +374,8 @@ export function AdminPage() {
                         api.put('/api/admin/guest-rights', {
                           guest_can_add: key === 'guest_can_add' ? e.target.checked : status.guest_can_add,
                           guest_can_shop: key === 'guest_can_shop' ? e.target.checked : status.guest_can_shop,
-                          guest_can_see_prices:
-                            key === 'guest_can_see_prices' ? e.target.checked : status.guest_can_see_prices,
+                          // Prices are not catalog/DB data — keep API field false; no fake toggle.
+                          guest_can_see_prices: false,
                         }),
                       )
                     }
@@ -379,6 +383,9 @@ export function AdminPage() {
                   {label}
                 </label>
               ))}
+              <p className="muted" style={{ margin: 0 }}>
+                {t('guestPricesUnavailableHint')}
+              </p>
             </section>
           ) : null}
 
@@ -789,6 +796,7 @@ export function AdminPage() {
           ) : null}
         </>
       )}
+      <BottomNav />
     </div>
   )
 }

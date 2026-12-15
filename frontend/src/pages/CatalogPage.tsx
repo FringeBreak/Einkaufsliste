@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError } from '../api/client'
 import { AppChrome } from '../components/AppChrome'
+import { BottomNav } from '../components/BottomNav'
 import { CaptureConfirmSheet, type CaptureDraft } from '../components/CaptureConfirmSheet'
 import { useAuth } from '../hooks/useAuth'
 import { useTheme } from '../hooks/useTheme'
@@ -372,6 +373,7 @@ export function CatalogPage() {
         }}
         onConfirm={() => void onConfirm()}
       />
+      <BottomNav />
     </div>
   )
 }

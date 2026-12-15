@@ -4,7 +4,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Html5Qrcode } from 'html5-qrcode'
 import { api, ApiError } from '../api/client'
-import { StatusBar } from '../components/StatusBar'
+import { AppChrome } from '../components/AppChrome'
+import { BottomNav } from '../components/BottomNav'
 import { CaptureConfirmSheet, type CaptureDraft } from '../components/CaptureConfirmSheet'
 import { useAuth } from '../hooks/useAuth'
 import { commitCaptureDraft } from '../lib/captureCommit'
@@ -368,7 +369,11 @@ export function ScanPage() {
         </div>
       </header>
 
-      <StatusBar profileName={profile?.name} onLogout={() => void logout()} />
+      <AppChrome
+        profileName={profile?.name}
+        isAdmin={profile?.role === 'admin'}
+        onLogout={() => void logout()}
+      />
 
       <section className="section stack">
         <div className="scanner-frame">
@@ -433,6 +438,7 @@ export function ScanPage() {
         onCancel={onCancelDraft}
         onConfirm={() => void onConfirm()}
       />
+      {!catalogMode ? <BottomNav /> : null}
     </div>
   )
 }

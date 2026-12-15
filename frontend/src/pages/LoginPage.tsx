@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError } from '../api/client'
 import { useAuth } from '../hooks/useAuth'
-import { StatusBar } from '../components/StatusBar'
 import type { Profile } from '../types'
 
 export function LoginPage() {
@@ -41,7 +40,6 @@ export function LoginPage() {
           </p>
         </div>
       </header>
-      <StatusBar />
 
       <section className="section">
         <h2>{t('chooseProfile')}</h2>
@@ -68,7 +66,7 @@ export function LoginPage() {
                     ? t('guestHint')
                     : profile.role === 'admin'
                       ? 'Administrator'
-                      : 'Profil'}
+                      : t('userRole')}
                 </div>
               </div>
               <span aria-hidden>→</span>
