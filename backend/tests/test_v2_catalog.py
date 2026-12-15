@@ -13,9 +13,17 @@ def test_theme_pack_default_and_update(client):
     me = client.get("/api/auth/me").json()
     assert me["profile"]["theme_pack"] == "frischmarkt"
 
-    res = client.put("/api/auth/me/theme", json={"theme_pack": "kuehlregal"})
+    res = client.put("/api/auth/me/theme", json={"theme_pack": "ladenlicht"})
     assert res.status_code == 200
-    assert res.json()["profile"]["theme_pack"] == "kuehlregal"
+    assert res.json()["profile"]["theme_pack"] == "ladenlicht"
+
+    legacy = client.put("/api/auth/me/theme", json={"theme_pack": "kuehlregal"})
+    assert legacy.status_code == 200
+    assert legacy.json()["profile"]["theme_pack"] == "ladenlicht"
+
+    kitchen = client.put("/api/auth/me/theme", json={"theme_pack": "familienkueche"})
+    assert kitchen.status_code == 200
+    assert kitchen.json()["profile"]["theme_pack"] == "familienkueche"
 
     bad = client.put("/api/auth/me/theme", json={"theme_pack": "neon-purple"})
     assert bad.status_code == 400

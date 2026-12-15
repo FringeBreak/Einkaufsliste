@@ -72,6 +72,9 @@ class SyncMixin:
 
 class ThemePack(str, enum.Enum):
     frischmarkt = "frischmarkt"
+    ladenlicht = "ladenlicht"
+    familienkueche = "familienkueche"
+    # Legacy (normalize via auth.normalize_theme_pack)
     kuehlregal = "kuehlregal"
     familienzettel = "familienzettel"
 

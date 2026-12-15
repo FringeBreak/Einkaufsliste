@@ -1,9 +1,16 @@
 # Changelog
 
+## Unreleased – Themes + Einkauf A (2026-12-15)
+
+### Geändert
+- **Themes:** Frischmarkt klar, Ladenlicht, Familienküche (Spec); Legacy `kuehlregal`/`familienzettel` werden normalisiert
+- **Ladenlicht:** folgt `prefers-color-scheme` (Hell standard, Dunkel bei System-Dark)
+- **Einkauf A:** „Einkauf starten“ / `/shop/…` entfernt; Abhaken in der Markt-Liste; stille Presence + Hinweis „… ist gerade bei … einkaufen“
+
 ## Unreleased – UX: Katalog-Pflege + Listen-Vorschaubilder (2026-12-15)
 
 ### Neu
-- **Vorschaubilder** in Markt-Liste und Einkaufsmodus (Katalogbild bzw. Motiv)
+- **Vorschaubilder** in Markt-Liste (Katalogbild bzw. Motiv)
 - **Tipp auf Produkt** öffnet große Produktansicht; bei Katalog-Link Weiter zu Bearbeiten
 - **Katalog = Produktpflege:** anlegen/bearbeiten mit Filtern; Liste nur über „Hinzufügen“
 - Admin-Tab Produkte verweist auf den Katalog (keine Doppel-Pflege)

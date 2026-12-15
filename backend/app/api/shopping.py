@@ -30,7 +30,9 @@ def start(
     db: Session = Depends(get_db),
     profile: Profile = Depends(get_current_profile),
 ) -> dict:
-    session = shopping_service.start_shopping(db, profile, payload.store_id)
+    session = shopping_service.start_shopping(
+        db, profile, payload.store_id, quiet=bool(payload.quiet)
+    )
     return {"session_id": session.id, "store_id": session.store_id}
 
 

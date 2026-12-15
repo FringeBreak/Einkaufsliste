@@ -1,4 +1,4 @@
-/* Theme packs via html[data-pack] — integrated graphics (no wallpaper) */
+/* Theme packs via html[data-pack] — Frischmarkt klar / Ladenlicht / Familienküche */
 
 :root,
 html[data-pack='frischmarkt'] {
@@ -7,110 +7,105 @@ html[data-pack='frischmarkt'] {
   --font-body: 'Source Sans 3', 'Source Sans Pro', system-ui, sans-serif;
   --lemon: #e2c23a;
 
-  --bg-0: #eef6f0;
-  --bg-1: #e4f0e8;
+  --bg-0: #eef6ec;
+  --bg-1: #e4f0e6;
   --bg-card: #ffffff;
   --bg-elevated: #ffffff;
-  --ink: #1a3a2c;
+  --ink: #1a4d38;
   --ink-muted: #5a6b63;
   --brand: #1a4d38;
   --brand-2: #2f7a58;
-  --accent: #c45c3e;
+  --accent: #e87830;
   --danger: #b42318;
   --ok: #1a4d38;
   --border: #d5e4da;
   --shadow: 0 8px 24px rgba(28, 36, 32, 0.08);
   --radius: 18px;
   --touch: 48px;
-  /* Soft mint → peach wash — flat color only, no wallpaper */
-  --atmosphere: linear-gradient(165deg, #d8efe2 0%, #eef6ec 34%, #fff3e6 68%, #ffe6d4 100%);
+  --atmosphere: linear-gradient(165deg, #d8efe2 0%, #eef6ec 42%, #f7fbf6 100%);
 }
 
-html[data-pack='kuehlregal'] {
-  color-scheme: dark;
-  --font-display: 'Fraunces', Georgia, 'Space Grotesk', serif;
-  --font-body: 'IBM Plex Sans', system-ui, sans-serif;
-
-  --bg-0: #06101c;
-  --bg-1: #0e1c2c;
-  --bg-card: #102030;
-  --bg-elevated: #142638;
-  --ink: #e8eef2;
-  --ink-muted: #8fb4c8;
-  --brand: #6ec8f0;
-  --brand-2: #4bb8de;
-  --accent: #f0b83a;
-  --danger: #f0a0a0;
-  --ok: #8fc9a8;
-  --border: #1e3a52;
-  --shadow: 0 0 24px rgba(80, 180, 240, 0.12);
-  --radius: 12px;
-  --atmosphere:
-    radial-gradient(ellipse 80% 50% at 10% 0%, rgba(40, 120, 200, 0.22), transparent 55%),
-    radial-gradient(ellipse 70% 45% at 95% 100%, rgba(30, 100, 180, 0.18), transparent 50%),
-    linear-gradient(185deg, #050e18 0%, #0a1624 40%, #0c1a2a 100%);
-}
-
-html[data-pack='familienzettel'] {
+/* Ladenlicht — helles Regallicht; Dunkel nur bei System-Dark */
+html[data-pack='ladenlicht'] {
   color-scheme: light;
-  --font-display: 'Fraunces', Georgia, 'Baloo 2', serif;
-  --font-body: 'Nunito Sans', system-ui, sans-serif;
+  --font-display: 'Outfit', 'Manrope', system-ui, sans-serif;
+  --font-body: 'Source Sans 3', 'Source Sans Pro', system-ui, sans-serif;
 
-  --bg-0: #f3ead8;
-  --bg-1: #ebe0cc;
-  --bg-card: #fffcf6;
-  --bg-elevated: #f7f0e4;
-  --ink: #3a2e22;
-  --ink-muted: #7a6e60;
-  --brand: #6f7f5c;
-  --brand-2: #5a6b48;
-  --accent: #c47848;
+  --bg-0: #f2f4f6;
+  --bg-1: #e8ebef;
+  --bg-card: #fafbfc;
+  --bg-elevated: #ffffff;
+  --ink: #1c2428;
+  --ink-muted: #5c6a72;
+  --brand: #2f8f4e;
+  --brand-2: #247a40;
+  --accent: #e0a824;
   --danger: #b42318;
-  --ok: #5a6b48;
-  --border: #ddd2c0;
-  --shadow: 0 6px 18px rgba(58, 46, 34, 0.08);
-  --radius: 18px;
-  --atmosphere: linear-gradient(155deg, #f7efdf 0%, #f0e6d2 42%, #e8f0e0 100%);
+  --ok: #2f8f4e;
+  --border: #d5dce3;
+  --shadow: 0 6px 18px rgba(28, 36, 40, 0.07);
+  --radius: 14px;
+  --touch: 48px;
+  --atmosphere: linear-gradient(180deg, #fafbfc 0%, #f2f4f6 48%, #eef1f4 100%);
 }
 
-html[data-pack='kuehlregal'] .btn {
-  color: #0e1418;
+@media (prefers-color-scheme: dark) {
+  html[data-pack='ladenlicht'] {
+    color-scheme: dark;
+    --bg-0: #12171b;
+    --bg-1: #1a2026;
+    --bg-card: #1e252b;
+    --bg-elevated: #242c33;
+    --ink: #eef2f4;
+    --ink-muted: #9aa7b0;
+    --brand: #5ecf7a;
+    --brand-2: #3db05c;
+    --accent: #f0c14a;
+    --danger: #f0a0a0;
+    --ok: #5ecf7a;
+    --border: #2e3942;
+    --shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+    --atmosphere: linear-gradient(185deg, #10151a 0%, #151a1e 45%, #1a2026 100%);
+  }
+
+  html[data-pack='ladenlicht'] .btn:not(.btn-ghost) {
+    color: #10151a;
+  }
+
+  html[data-pack='ladenlicht'] .fab {
+    color: #10151a;
+  }
+
+  html[data-pack='ladenlicht'] .field input,
+  html[data-pack='ladenlicht'] .field select,
+  html[data-pack='ladenlicht'] .field textarea {
+    color: var(--ink);
+    background: var(--bg-elevated);
+    border-color: var(--border);
+  }
 }
 
-html[data-pack='kuehlregal'] .btn-ghost {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--bg-elevated) 80%, transparent);
-}
+html[data-pack='familienkueche'] {
+  color-scheme: light;
+  --font-display: 'Figtree', 'Nunito', system-ui, sans-serif;
+  --font-body: 'Source Sans 3', 'Source Sans Pro', system-ui, sans-serif;
 
-html[data-pack='kuehlregal'] .btn-accent {
-  color: #1a1205;
-}
-
-html[data-pack='kuehlregal'] .fab {
-  color: #0e1418;
-}
-
-html[data-pack='kuehlregal'] .pill {
-  background: color-mix(in srgb, var(--brand) 18%, var(--bg-elevated));
-  color: var(--ink);
-}
-
-html[data-pack='kuehlregal'] .pill.warn {
-  background: color-mix(in srgb, var(--accent) 20%, var(--bg-elevated));
-  color: #f0d5a0;
-}
-
-html[data-pack='kuehlregal'] .chip[aria-pressed='true'] {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--brand) 22%, var(--bg-elevated));
-}
-
-html[data-pack='kuehlregal'] .field input,
-html[data-pack='kuehlregal'] .field select,
-html[data-pack='kuehlregal'] .field textarea {
-  color: var(--ink);
-  background: var(--bg-elevated);
-  border-color: var(--border);
+  --bg-0: #ebe8e3;
+  --bg-1: #e3dfd8;
+  --bg-card: #f7f5f1;
+  --bg-elevated: #fffcf9;
+  --ink: #1f4a4a;
+  --ink-muted: #5a6e6e;
+  --brand: #1f4a4a;
+  --brand-2: #2a5f5f;
+  --accent: #e06b4f;
+  --danger: #b42318;
+  --ok: #1f4a4a;
+  --border: #d5d0c8;
+  --shadow: 0 6px 18px rgba(31, 74, 74, 0.08);
+  --radius: 16px;
+  --touch: 48px;
+  --atmosphere: linear-gradient(160deg, #f0ede8 0%, #ebe8e3 40%, #e6efe9 100%);
 }
 
 * {
@@ -684,15 +679,35 @@ h3,
 }
 
 .theme-swatch-preview.frischmarkt {
-  background-color: #e7f0ea;
+  background-color: #d8efe2;
 }
 
-.theme-swatch-preview.kuehlregal {
-  background-color: #0e1418;
+.theme-swatch-preview.ladenlicht {
+  background-color: #f2f4f6;
 }
 
-.theme-swatch-preview.familienzettel {
-  background-color: #f3efe6;
+.theme-swatch-preview.familienkueche {
+  background-color: #ebe8e3;
+}
+
+.presence-hint {
+  margin: 0.65rem 0 0.85rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--brand) 22%, var(--border));
+  background: color-mix(in srgb, var(--brand) 8%, var(--bg-card));
+  animation: rise 0.35s ease both;
+}
+
+.presence-hint-line {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.presence-hint-line + .presence-hint-line {
+  margin-top: 0.25rem;
 }
 
 /* —— V6.1 / V7 home hero base (mood media overrides later) —— */
@@ -738,18 +753,16 @@ h3,
   animation: pop 0.45s ease both;
 }
 
-.kuehlregal-mark {
+.ladenlicht-mark {
   width: 48px;
   height: 48px;
-  border-radius: 10px;
-  background:
-    linear-gradient(180deg, #1a2229, #0e1418),
-    linear-gradient(90deg, transparent 0 10px, rgba(126, 200, 227, 0.35) 11px);
-  border: 1px solid rgba(126, 200, 227, 0.45);
-  box-shadow: inset 0 0 0 1px rgba(126, 200, 227, 0.15);
+  border-radius: 12px;
+  background: linear-gradient(160deg, #fafbfc 0%, #e8ebef 100%);
+  border: 2px solid color-mix(in srgb, #2f8f4e 35%, #d5dce3);
+  box-shadow: inset 3px 0 0 #2f8f4e;
 }
 
-.familienzettel-mark {
+.familienkueche-mark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -757,14 +770,13 @@ h3,
   min-height: 72px;
   padding: 0.4rem;
   border-radius: 50%;
-  background: #2b5ea7;
+  background: #1f4a4a;
   color: #fff;
   font-family: var(--font-display);
   font-size: 0.72rem;
   text-align: center;
   line-height: 1.1;
-  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.08);
-  transform: rotate(-4deg);
+  box-shadow: 0 6px 14px rgba(31, 74, 74, 0.18);
 }
 
 .section-head {
@@ -926,15 +938,15 @@ h3,
   gap: 0.75rem;
 }
 
-.item-card-kuehlregal {
+.item-card-ladenlicht {
   border-left: 3px solid var(--brand);
 }
 
-.item-card-kuehlregal .item-name {
+.item-card-ladenlicht .item-name {
   font-size: 1.12rem;
 }
 
-.item-card-familienzettel {
+.item-card-familienkueche {
   border-radius: 12px;
 }
 
@@ -962,13 +974,13 @@ html[data-pack='frischmarkt'] .fab {
   color: #fff;
 }
 
-html[data-pack='kuehlregal'] .fab {
+html[data-pack='ladenlicht'] .fab {
   border-radius: 14px;
   background: var(--brand);
   color: #0e1418;
 }
 
-html[data-pack='familienzettel'] .fab {
+html[data-pack='familienkueche'] .fab {
   border-radius: 50%;
   background: var(--brand);
   border: 2px solid #fff;
@@ -1173,12 +1185,12 @@ html[data-pack='frischmarkt'] .icon-btn {
   border-color: #d8e0db;
 }
 
-html[data-pack='kuehlregal'] .icon-btn {
+html[data-pack='ladenlicht'] .icon-btn {
   background: var(--bg-1);
   border-color: #2a343c;
 }
 
-html[data-pack='familienzettel'] .icon-btn {
+html[data-pack='familienkueche'] .icon-btn {
   color: var(--brand);
   border-color: #ddd5c8;
 }
@@ -1206,18 +1218,18 @@ html[data-pack='familienzettel'] .icon-btn {
   line-height: 1.1;
 }
 
-html[data-pack='kuehlregal'] .brand-title {
+html[data-pack='ladenlicht'] .brand-title {
   font-size: 1.55rem;
   color: var(--ink);
   letter-spacing: -0.03em;
   font-weight: 650;
 }
 
-html[data-pack='kuehlregal'] .brand-accent {
+html[data-pack='ladenlicht'] .brand-accent {
   color: var(--brand);
 }
 
-html[data-pack='familienzettel'] .brand-title {
+html[data-pack='familienkueche'] .brand-title {
   font-size: 1.4rem;
   color: var(--ink);
 }
@@ -1272,30 +1284,30 @@ html[data-pack='frischmarkt'] .brand-title {
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
-html[data-pack='kuehlregal'] .metrics .metric {
-  background: linear-gradient(160deg, #1a2c3e 0%, #152030 100%);
-  border-color: #2c4258;
+html[data-pack='ladenlicht'] .metrics .metric {
+  background: var(--bg-card);
+  border-color: var(--border);
 }
 
-html[data-pack='kuehlregal'] .metrics .metric.warn {
-  background: linear-gradient(135deg, #f0b83a 0%, #e09a28 100%);
-  box-shadow: 0 4px 14px rgba(240, 184, 58, 0.25);
+html[data-pack='ladenlicht'] .metrics .metric.warn {
+  background: color-mix(in srgb, var(--accent) 22%, var(--bg-card));
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
 }
 
-html[data-pack='kuehlregal'] .demand-store-card {
-  background: linear-gradient(120deg, #1a2c3e 0%, #152838 100%);
-  border-color: #2c4258;
+html[data-pack='ladenlicht'] .demand-store-card {
+  background: var(--bg-card);
+  border-color: var(--border);
 }
 
-html[data-pack='familienzettel'] .brand-row {
+html[data-pack='familienkueche'] .brand-row {
   padding-bottom: 0.85rem;
-  border-bottom: 4px solid color-mix(in srgb, var(--accent) 60%, var(--brand));
+  border-bottom: 2px solid color-mix(in srgb, var(--accent) 45%, var(--border));
   margin-bottom: 0.75rem;
 }
 
-html[data-pack='familienzettel'] .logo-blob {
-  background: linear-gradient(145deg, #2a63b8 0%, #3b7a57 100%);
-  box-shadow: 0 4px 12px rgba(42, 99, 184, 0.28);
+html[data-pack='familienkueche'] .logo-blob {
+  background: linear-gradient(145deg, #1f4a4a 0%, #2a5f5f 70%, #e06b4f 160%);
+  box-shadow: 0 4px 12px rgba(31, 74, 74, 0.22);
 }
 
 .home-demand-only .section-demand {
@@ -1796,13 +1808,13 @@ html[data-pack='familienzettel'] .logo-blob {
   background: rgba(180, 90, 50, 0.4);
 }
 
-html[data-pack='familienzettel'] .outside .section-head h2,
-html[data-pack='familienzettel'] .outside h2 {
+html[data-pack='familienkueche'] .outside .section-head h2,
+html[data-pack='familienkueche'] .outside h2 {
   color: var(--brand);
   font-family: var(--font-display);
 }
 
-html[data-pack='kuehlregal'] .section-head h2 {
+html[data-pack='ladenlicht'] .section-head h2 {
   font-family: var(--font-display);
   font-size: 0.95rem;
   font-weight: 600;
@@ -1836,7 +1848,7 @@ html[data-pack='kuehlregal'] .section-head h2 {
   gap: 0.5rem;
 }
 
-html[data-pack='familienzettel'] .store-brand-title {
+html[data-pack='familienkueche'] .store-brand-title {
   font-family: var(--font-display);
 }
 
@@ -1910,9 +1922,9 @@ html[data-pack='familienzettel'] .store-brand-title {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--ok) 25%, transparent);
 }
 
-html[data-pack='kuehlregal'] .chrome-dot {
-  background: #6ed4f5;
-  box-shadow: 0 0 8px rgba(110, 212, 245, 0.55);
+html[data-pack='ladenlicht'] .chrome-dot {
+  background: var(--brand);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 25%, transparent);
 }
 
 .overflow-trigger {
@@ -2012,27 +2024,27 @@ html[data-pack='frischmarkt'] .overflow-trigger {
   text-decoration: none;
 }
 
-html[data-pack='kuehlregal'] .demand-card-target {
-  background: color-mix(in srgb, var(--bg-elevated) 92%, var(--brand));
-  border-color: color-mix(in srgb, var(--brand) 35%, var(--border));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 20%, transparent), var(--shadow);
+html[data-pack='ladenlicht'] .demand-card-target {
+  background: var(--bg-card);
+  border-color: color-mix(in srgb, var(--brand) 28%, var(--border));
+  box-shadow: var(--shadow);
 }
 
-html[data-pack='kuehlregal'] .demand-card-target strong {
+html[data-pack='ladenlicht'] .demand-card-target strong {
   color: var(--brand);
 }
 
-html[data-pack='kuehlregal'] .demand-store-pill {
+html[data-pack='ladenlicht'] .demand-store-pill {
   background: var(--brand);
-  color: #0a1218;
+  color: #fff;
 }
 
-html[data-pack='familienzettel'] .demand-card-target {
-  background: #fffcf6;
-  border: 1px dashed color-mix(in srgb, var(--brand) 40%, var(--border));
+html[data-pack='familienkueche'] .demand-card-target {
+  background: var(--bg-card);
+  border: 1px solid color-mix(in srgb, var(--brand) 25%, var(--border));
 }
 
-html[data-pack='familienzettel'] .demand-store-pill {
+html[data-pack='familienkueche'] .demand-store-pill {
   background: var(--accent);
 }
 
@@ -2052,10 +2064,9 @@ html[data-pack='familienzettel'] .demand-store-pill {
   background: #fff;
 }
 
-html[data-pack='kuehlregal'] .store-bubble-logo .bubble-logo {
+html[data-pack='ladenlicht'] .store-bubble-logo .bubble-logo {
   background: var(--bg-elevated);
-  border-color: color-mix(in srgb, var(--brand) 55%, transparent);
-  box-shadow: 0 0 12px rgba(110, 200, 240, 0.25);
+  border-color: color-mix(in srgb, var(--brand) 35%, var(--border));
 }
 
 /* Store list — clean header, dense frame */
@@ -2079,8 +2090,8 @@ html[data-pack='kuehlregal'] .store-bubble-logo .bubble-logo {
   border-radius: 10px;
 }
 
-html[data-pack='kuehlregal'] .store-back {
-  color: #fff;
+html[data-pack='ladenlicht'] .store-back {
+  color: var(--ink);
 }
 
 .store-list-header .store-brand-title {
@@ -2101,9 +2112,9 @@ html[data-pack='kuehlregal'] .store-back {
   font-weight: 700;
 }
 
-html[data-pack='kuehlregal'] .store-start-btn {
-  background: #8fd4f5;
-  color: #0a1218;
+html[data-pack='ladenlicht'] .store-start-btn {
+  background: var(--brand);
+  color: #fff;
 }
 
 .store-view-chips {
@@ -2121,12 +2132,10 @@ html[data-pack='kuehlregal'] .store-start-btn {
   overflow: hidden;
 }
 
-html[data-pack='kuehlregal'] .store-list-frame {
-  border: 1.5px solid color-mix(in srgb, var(--brand) 75%, #fff);
-  box-shadow:
-    0 0 0 1px rgba(110, 200, 240, 0.15),
-    0 0 28px rgba(80, 180, 240, 0.18);
-  background: color-mix(in srgb, #0c1a28 90%, var(--brand));
+html[data-pack='ladenlicht'] .store-list-frame {
+  border: 1px solid color-mix(in srgb, var(--brand) 28%, var(--border));
+  box-shadow: var(--shadow);
+  background: var(--bg-card);
 }
 
 .store-list-stack {
@@ -2332,13 +2341,14 @@ html[data-pack='kuehlregal'] .store-list-frame {
   line-height: 1;
 }
 
-html[data-pack='kuehlregal'] .dense-body .item-name {
-  color: #fff;
+html[data-pack='ladenlicht'] .dense-body .item-name {
+  color: var(--ink);
 }
 
-html[data-pack='kuehlregal'] .btn-erledigt {
+html[data-pack='ladenlicht'] .btn-erledigt {
   color: var(--brand);
-  border-color: color-mix(in srgb, var(--brand) 55%, transparent);
+  border-color: color-mix(in srgb, var(--brand) 40%, var(--border));
+  background: color-mix(in srgb, var(--brand) 8%, var(--bg-elevated));
 }
 
 html[data-pack='frischmarkt'] .btn-erledigt {
@@ -2504,7 +2514,7 @@ html[data-pack='frischmarkt'] .btn-erledigt {
   white-space: nowrap;
 }
 
-html[data-pack='familienzettel'] .btn-add-row {
+html[data-pack='familienkueche'] .btn-add-row {
   background: #fff;
   border-color: color-mix(in srgb, var(--brand) 35%, var(--border));
   color: var(--brand-2);
@@ -2524,21 +2534,21 @@ html[data-pack='familienzettel'] .btn-add-row {
   gap: 0.45rem;
 }
 
-html[data-pack='familienzettel'] .catalog-search-bar {
+html[data-pack='familienkueche'] .catalog-search-bar {
   background: color-mix(in srgb, var(--brand) 16%, #f3ead8);
   border-color: color-mix(in srgb, var(--brand) 28%, var(--border));
 }
 
-html[data-pack='familienzettel'] .catalog-result-card {
+html[data-pack='familienkueche'] .catalog-result-card {
   border-radius: 22px;
 }
 
-html[data-pack='kuehlregal'] .catalog-search-bar {
+html[data-pack='ladenlicht'] .catalog-search-bar {
   background: var(--bg-elevated);
   border-color: color-mix(in srgb, var(--brand) 35%, var(--border));
 }
 
-html[data-pack='kuehlregal'] .catalog-result-card {
+html[data-pack='ladenlicht'] .catalog-result-card {
   background: var(--bg-elevated);
   border-color: color-mix(in srgb, var(--brand) 30%, var(--border));
 }
@@ -2598,7 +2608,7 @@ html[data-pack='frischmarkt'] .app-chrome-name {
   padding: 0.15rem 0.25rem;
 }
 
-html[data-pack='kuehlregal'] .store-view-select select {
+html[data-pack='ladenlicht'] .store-view-select select {
   color: var(--brand);
 }
 
@@ -2628,7 +2638,7 @@ html[data-pack='kuehlregal'] .store-view-select select {
   font-size: 0.76rem;
 }
 
-html[data-pack='familienzettel'] .chip[aria-pressed='true'] {
+html[data-pack='familienkueche'] .chip[aria-pressed='true'] {
   background: var(--brand);
   color: #fff;
   border-color: var(--brand);

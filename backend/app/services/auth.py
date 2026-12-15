@@ -39,16 +39,28 @@ def setup_completed(db: Session) -> bool:
     return get_or_create_meta(db).setup_completed
 
 
-VALID_THEME_PACKS = {"frischmarkt", "kuehlregal", "familienzettel"}
+# Canonical packs + legacy aliases (normalized on write/read).
+CANONICAL_THEME_PACKS = {"frischmarkt", "ladenlicht", "familienkueche"}
+LEGACY_THEME_PACKS = {
+    "kuehlregal": "ladenlicht",
+    "familienzettel": "familienkueche",
+}
+VALID_THEME_PACKS = CANONICAL_THEME_PACKS | set(LEGACY_THEME_PACKS.keys())
+
+
+def normalize_theme_pack(theme_pack: str | None) -> str:
+    pack = (theme_pack or "").strip().lower() or "frischmarkt"
+    return LEGACY_THEME_PACKS.get(pack, pack)
 
 
 def profile_to_out(profile: Profile) -> ProfileOut:
+    raw = getattr(profile, "theme_pack", None) or "frischmarkt"
     return ProfileOut(
         id=profile.id,
         sync_uuid=profile.sync_uuid,
         name=profile.name,
         role=profile.role,
-        theme_pack=getattr(profile, "theme_pack", None) or "frischmarkt",
+        theme_pack=normalize_theme_pack(raw),
         is_active=profile.is_active,
         requires_pin=profile.role != ProfileRole.guest and bool(profile.pin_hash),
         locked_until=profile.locked_until,
@@ -56,11 +68,11 @@ def profile_to_out(profile: Profile) -> ProfileOut:
 
 
 def set_theme_pack(db: Session, profile: Profile, theme_pack: str) -> Profile:
-    pack = (theme_pack or "").strip().lower()
-    if pack not in VALID_THEME_PACKS:
+    pack = normalize_theme_pack(theme_pack)
+    if pack not in CANONICAL_THEME_PACKS:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Unbekanntes Theme. Erlaubt: frischmarkt, kuehlregal, familienzettel.",
+            detail="Unbekanntes Theme. Erlaubt: frischmarkt, ladenlicht, familienkueche.",
         )
     profile.theme_pack = pack
     profile.version += 1

@@ -8,6 +8,7 @@ import { useSync } from '../hooks/useSync'
 import { useTheme } from '../hooks/useTheme'
 import { AppChrome } from '../components/AppChrome'
 import { BottomNav } from '../components/BottomNav'
+import { PresenceHint } from '../components/PresenceHint'
 import { StoreLogo } from '../components/StoreLogo'
 import { buildHomeFromLocal } from '../lib/syncEngine'
 import type { HomeData, StoreSummary } from '../types'
@@ -50,9 +51,9 @@ export function HomePage() {
   const tagline =
     pack === 'frischmarkt'
       ? t('taglineFrischmarkt')
-      : pack === 'kuehlregal'
-        ? t('taglineKuehlregal')
-        : t('taglineFamilienzettel')
+      : pack === 'ladenlicht'
+        ? t('taglineLadenlicht')
+        : t('taglineFamilienkueche')
 
   return (
     <div className={`app-shell home-pack home-pack-${pack} home-demand-only home-target95`}>
@@ -65,26 +66,23 @@ export function HomePage() {
       {pack === 'frischmarkt' ? (
         <header className="brand-block" aria-label={t('home')}>
           <h1 className="brand-title">{t('appName')}</h1>
-        </header>
-      ) : null}
-
-      {pack === 'kuehlregal' ? (
-        <header className="brand-block brand-block-kuehl" aria-label={t('home')}>
-          <h1 className="brand-title">
-            {t('appName')}
-            <br />
-            <span className="brand-accent">{t('themeKuehlregal')}</span>
-          </h1>
           <p className="brand-sub brand-sub-quiet">{tagline}</p>
         </header>
       ) : null}
 
-      {pack === 'familienzettel' ? (
+      {pack === 'ladenlicht' ? (
+        <header className="brand-block brand-block-laden" aria-label={t('home')}>
+          <h1 className="brand-title">{t('appName')}</h1>
+          <p className="brand-sub brand-sub-quiet">{tagline}</p>
+        </header>
+      ) : null}
+
+      {pack === 'familienkueche' ? (
         <header className="brand-row" aria-label={t('home')}>
           <div className="logo-blob" aria-hidden>
             Familien
             <br />
-            zettel
+            küche
           </div>
           <div>
             <h1 className="brand-title">{t('familyListTitle')}</h1>
@@ -99,14 +97,7 @@ export function HomePage() {
         </p>
       ) : null}
 
-      {(data?.presence?.length ?? 0) > 0 ? (
-        <div className="card presence-banner" style={{ marginTop: '1rem' }}>
-          <strong>{t('someoneShopping')}</strong>
-          <div className="muted">
-            {data?.presence?.map((p) => `${p.profile.name} @ ${p.store_name}`).join(' · ')}
-          </div>
-        </div>
-      ) : null}
+      <PresenceHint presence={data?.presence} selfId={profile?.id} />
 
       <div className="demand-card demand-card-target">
         <strong>{t('demandTitle')}</strong>
