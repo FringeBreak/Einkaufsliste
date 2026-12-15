@@ -1142,6 +1142,8 @@ html[data-pack='familienkueche'] .fab {
 
 /* —— V7.1 chrome + integrated theme surfaces —— */
 .app-chrome {
+  position: relative;
+  z-index: 60;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1951,7 +1953,7 @@ html[data-pack='frischmarkt'] .overflow-trigger {
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
-  z-index: 50;
+  z-index: 70;
   display: grid;
   gap: 0.15rem;
   animation: rise 0.18s ease both;
@@ -2071,9 +2073,11 @@ html[data-pack='ladenlicht'] .store-bubble-logo .bubble-logo {
 
 /* Store list — clean header, dense frame */
 .store-list-header {
-  display: grid;
-  gap: 0.55rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
   margin-bottom: 0.25rem;
+  min-width: 0;
   animation: rise 0.4s ease both;
 }
 
@@ -2081,6 +2085,7 @@ html[data-pack='ladenlicht'] .store-bubble-logo .bubble-logo {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 auto;
   width: 40px;
   height: 40px;
   font-size: 1.45rem;
@@ -2096,9 +2101,14 @@ html[data-pack='ladenlicht'] .store-back {
 
 .store-list-header .store-brand-title {
   margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: clamp(1.7rem, 7vw, 2.15rem);
   color: var(--brand);
   line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .store-start-btn {
@@ -2265,10 +2275,6 @@ html[data-pack='ladenlicht'] .store-list-frame {
   gap: 0.5rem;
 }
 
-.catalog-row-care {
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
 .catalog-row-open {
   display: grid;
   grid-template-columns: 48px 1fr;
@@ -2288,6 +2294,8 @@ html[data-pack='ladenlicht'] .store-list-frame {
   display: grid;
   gap: 0.35rem;
   justify-items: stretch;
+  flex-shrink: 0;
+  align-self: center;
 }
 
 .btn-edit-row {
@@ -2473,6 +2481,12 @@ html[data-pack='frischmarkt'] .btn-erledigt {
   border-top: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
 }
 
+/* Pflege-Zeile: Thumb+Text in einer Zelle — muss NACH .catalog-row stehen */
+.catalog-row.catalog-row-care {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
 .catalog-thumb {
   width: 44px;
   height: 44px;
@@ -2490,11 +2504,33 @@ html[data-pack='frischmarkt'] .btn-erledigt {
   display: block;
   font-size: 0.95rem;
   line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .catalog-row-text .meta {
+  display: block;
   font-size: 0.75rem;
   margin-top: 0.12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .catalog-row.catalog-row-care {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+    gap: 0.45rem;
+  }
+
+  .catalog-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.35rem;
+  }
 }
 
 .btn-add-row {

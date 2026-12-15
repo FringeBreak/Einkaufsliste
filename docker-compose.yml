@@ -65,7 +65,11 @@ services:
       SESSION_HOURS: ${SESSION_HOURS:-168}
       MAX_FAILED_PIN_ATTEMPTS: ${MAX_FAILED_PIN_ATTEMPTS:-5}
       LOCKOUT_MINUTES: ${LOCKOUT_MINUTES:-15}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4000,http://127.0.0.1:4000}
+      # Host/Base-URL frei: relative /api im Frontend. CORS nur bei Cross-Origin nötig.
+      # ALLOWED_ORIGINS ist Alias für CORS_ORIGINS (z. B. https://einkauf.home).
+      CORS_ORIGINS: ${CORS_ORIGINS:-${ALLOWED_ORIGINS:-http://localhost:4000,http://127.0.0.1:4000}}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
       MEDIA_ROOT: /data/media
       BACKUP_DIR: /data/backups
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-7}
@@ -191,15 +195,17 @@ x-casaos:
   tips:
     before_install:
       en_US: >
-        First start pulls three images and can take a few minutes. Keep port 4000 free.
-        Then open http://<your-host>:4000 and create the administrator.
+        First start pulls three images and can take a few minutes. Keep port 4000 free
+        (app listens there). Open any host you prefer — LAN IP :4000 or a reverse proxy
+        name such as https://einkauf.home. Compose does not lock a public hostname.
         If connection refused: check einkauf-web is up and shows 0.0.0.0:4000.
         API log "password authentication failed": old DB volume — remove einkauf-db-data
         (fresh beta start) or set POSTGRES_PASSWORD to the password used at first init.
         Uninstall in the UI often leaves named volumes; wipe with docker volume rm for a clean start.
       de_DE: >
-        Der erste Start lädt drei Images und kann einige Minuten dauern. Port 4000 muss frei sein.
-        Danach http://<dein-host>:4000 öffnen und den Administrator anlegen.
+        Der erste Start lädt drei Images und kann einige Minuten dauern. Port 4000 intern
+        frei halten. Beliebigen Host nutzen — LAN-IP:4000 oder Reverse Proxy
+        (z. B. https://einkauf.home). Kein öffentlicher Host ist in der Compose fest verdrahtet.
         Bei „Verbindung abgelehnt“: prüfen ob einkauf-web läuft und 0.0.0.0:4000 zeigt.
         API-Log „password authentication failed“: altes Volume — einkauf-db-data löschen
         (Beta-Neustart) oder POSTGRES_PASSWORD an das alte Passwort anpassen.

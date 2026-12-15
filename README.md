@@ -6,7 +6,7 @@
 
 Lokale Familien-Einkaufslisten-App (PWA) für Docker Compose — NAS, Linux-Server, Heimrechner, ZimaOS, Proxmox.
 
-**Standard-Port: 4000** (Host → Container-Port 80 in `docker-compose.yml`).
+**Standard-Port: 4000** (intern/LAN; Host → Container-Port 80). Öffentlicher Hostname frei — auch Reverse Proxy wie `einkauf.home` (siehe [docs/reverse-proxy.md](docs/reverse-proxy.md)).
 
 ## Was kann die App?
 
@@ -29,7 +29,7 @@ Keine `.env` nötig. Kein lokales Bauen. Nur Compose holen und starten — ferti
 docker compose up -d
 ```
 
-Browser: `http://localhost:4000` (oder `http://<dein-host>:4000`)
+Browser: `http://localhost:4000`, `http://<dein-host>:4000` oder über Proxy z. B. `https://einkauf.home`
 
 **ZimaOS / CasaOS:** dieselbe `docker-compose.yml` als Custom App importieren → Installieren/**Starten** → Port **4000**. Die Datei enthält `x-casaos` (Icon, Titel, Port). Bei „Verbindung abgelehnt“: `sudo docker ps` prüfen (braucht `0.0.0.0:4000`) oder Fallback `docker-compose.host.yml`.  
 Alte Daten nach Deinstall? Named Volumes bleiben oft liegen — restlos aufräumen: [INSTALLATION.md](INSTALLATION.md#neuinstallation-auf-zima-alte-app-ersetzen).
@@ -68,6 +68,7 @@ Optional später (nur wenn die App von außerhalb des Heimnetzes erreichbar sein
 ## Dokumentation
 
 - [INSTALLATION.md](INSTALLATION.md) – Installation Schritt für Schritt
+- [docs/reverse-proxy.md](docs/reverse-proxy.md) – Reverse Proxy / freier Hostname
 - [SECURITY.md](SECURITY.md) – PIN, Sessions, Geheimnisse
 - [CHANGELOG.md](CHANGELOG.md) – Versionshistorie
 - [docs/adr-001-architecture.md](docs/adr-001-architecture.md) – Architektur
