@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased – Zima Custom-App Override-Fix (2026-12-15)
+
+### Behoben
+- **ZimaOS/CasaOS:** Fehler „invalid user override: generated override does not reproduce submitted Compose“ beim Compose-Import/Update
+- Ursache: Service-`x-casaos`, Multiline-`command` mit `$$`, `depends_on.restart`, `host_ip` und nested `${a:-${b}}` — Zima normalisiert/entfernt das; die erzeugte Override passt dann nicht mehr zur eingereichten Compose
+
+### Geändert
+- Compose nur noch top-level `x-casaos`; API-Start weiter über Image-CMD + `depends_on` healthy; Port **4000** unverändert
+- `x-casaos.version`: `1.0.2`
+
 ## Unreleased – UI-Überlagerung + Proxy-Host (2026-12-15)
 
 ### Behoben

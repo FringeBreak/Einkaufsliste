@@ -2,16 +2,17 @@
 # Pull-and-run: fully qualified public images — no local build, no .env for home use.
 # PostgreSQL stays on the internal network; UI published as host 4000 → container 80.
 #
-# ZimaOS / CasaOS Custom App:
-# - top-level name + x-casaos (icon, main, port_map) so the tile gets an icon and opens :4000
-# - ports in long form (target/published/host_ip) — bind 0.0.0.0 so LAN can reach :4000
-# - named volumes only (no ./relative binds) — Custom App cwd is often empty/tmp on Zima
-# - web depends on api "started" (not healthy) so Port 4000 is published even if API is still
-#   migrating; otherwise a slow/unhealthy API leaves web Created → ERR_CONNECTION_REFUSED
-#
-# Explicit published "4000" (no ${WEB_PORT:-…}) so ZimaOS/CasaOS does not misparse defaults
-# as an invalid port like "-4000".
-# Secrets have safe home-LAN defaults — no .env required for first start (override later).
+# ZimaOS / CasaOS Custom App (round-trip safe):
+# - top-level name + top-level x-casaos only (icon, main, port_map)
+# - NO service-level x-casaos — ZimaOS v2 strips it → "invalid user override:
+#   generated override does not reproduce submitted Compose"
+# - NO shell $$ / multiline command overrides — Zima interpolates $ and rewrites
+#   long lines, which also breaks the override round-trip
+# - NO depends_on.restart (not always re-serialized by the Custom App path)
+# - ports in long form (target/published) — published "4000" (no ${WEB_PORT:-…})
+# - named volumes only (no ./relative binds) — Custom App cwd is often empty/tmp
+# - web depends on api "started" (not healthy) so Port 4000 is published even if
+#   API is still migrating
 #
 # Why fully qualified image names?
 # Unqualified names like "einkaufsliste-web:1.0.0" were rewritten by some hosts
@@ -66,8 +67,9 @@ services:
       MAX_FAILED_PIN_ATTEMPTS: ${MAX_FAILED_PIN_ATTEMPTS:-5}
       LOCKOUT_MINUTES: ${LOCKOUT_MINUTES:-15}
       # Host/Base-URL frei: relative /api im Frontend. CORS nur bei Cross-Origin nötig.
-      # ALLOWED_ORIGINS ist Alias für CORS_ORIGINS (z. B. https://einkauf.home).
-      CORS_ORIGINS: ${CORS_ORIGINS:-${ALLOWED_ORIGINS:-http://localhost:4000,http://127.0.0.1:4000}}
+      # Optional: ALLOWED_ORIGINS in der Custom-App-Umgebung setzen (z. B. https://einkauf.home)
+      # und denselben Wert auch als CORS_ORIGINS — nested ${a:-${b}} break Zima round-trip.
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4000,http://127.0.0.1:4000}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       MEDIA_ROOT: /data/media
@@ -89,22 +91,8 @@ services:
       - type: volume
         source: einkauf-backups
         target: /data/backups
-    # Wait for Postgres (bridge can be slow); then migrate + serve.
-    # $$ → $ for the container shell (Compose interpolation).
-    command:
-      - sh
-      - -c
-      - |
-        i=0
-        until pg_isready -h einkauf-db -U einkauf -d einkaufsliste; do
-          i=$$((i+1))
-          if [ $$i -ge 60 ]; then
-            echo "Database not reachable after wait — try docker-compose.host.yml" >&2
-            exit 1
-          fi
-          sleep 2
-        done
-        alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000
+    # Image CMD: alembic + seed + uvicorn. Wait for Postgres via depends_on healthy
+    # (no compose command with $$ — ZimaOS Custom App rejects that on override round-trip).
     depends_on:
       einkauf-db:
         condition: service_healthy
@@ -123,10 +111,9 @@ services:
     restart: unless-stopped
     ports:
       # Host 4000 → nginx inside the container on 80 (Dockerfile ENV WEB_PORT=80).
-      # Long form + explicit host_ip so LAN (not only localhost) can reach the UI.
+      # Long form without host_ip (default 0.0.0.0) — host_ip often dropped on Zima round-trip.
       - target: 80
         published: "4000"
-        host_ip: "0.0.0.0"
         protocol: tcp
     environment:
       API_UPSTREAM: "http://einkauf-api:8000"
@@ -135,7 +122,6 @@ services:
     depends_on:
       einkauf-api:
         condition: service_started
-        restart: true
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
       interval: 10s
@@ -144,12 +130,6 @@ services:
       start_period: 10s
     networks:
       - einkauf-net
-    x-casaos:
-      ports:
-        - container: "80"
-          description:
-            en_US: Web UI (published as host port 4000)
-            de_DE: Web-Oberfläche (auf dem Host Port 4000)
 
 volumes:
   einkauf-db-data:
@@ -165,6 +145,7 @@ networks:
     driver: bridge
 
 # ZimaOS / CasaOS metadata (ignored by plain Docker Compose / Proxmox).
+# Keep ONLY this top-level block — do not add services.*.x-casaos.
 x-casaos:
   id: com.fringebreak.einkaufsliste
   architectures:
@@ -191,24 +172,23 @@ x-casaos:
   author: FringeBreak
   developer: FringeBreak
   category: Home
-  version: "1.0.1"
+  version: "1.0.2"
   tips:
     before_install:
       en_US: >
-        First start pulls three images and can take a few minutes. Keep port 4000 free
-        (app listens there). Open any host you prefer — LAN IP :4000 or a reverse proxy
-        name such as https://einkauf.home. Compose does not lock a public hostname.
+        First start pulls three images and can take a few minutes. Keep port 4000 free.
+        Open LAN IP port 4000 or a reverse proxy such as https://einkauf.home.
         If connection refused: check einkauf-web is up and shows 0.0.0.0:4000.
-        API log "password authentication failed": old DB volume — remove einkauf-db-data
-        (fresh beta start) or set POSTGRES_PASSWORD to the password used at first init.
-        Uninstall in the UI often leaves named volumes; wipe with docker volume rm for a clean start.
+        API log password authentication failed: old DB volume — remove einkauf-db-data
+        or set POSTGRES_PASSWORD to the password used at first init.
+        Uninstall in the UI often leaves named volumes; wipe with docker volume rm
+        for a clean start.
       de_DE: >
-        Der erste Start lädt drei Images und kann einige Minuten dauern. Port 4000 intern
-        frei halten. Beliebigen Host nutzen — LAN-IP:4000 oder Reverse Proxy
-        (z. B. https://einkauf.home). Kein öffentlicher Host ist in der Compose fest verdrahtet.
-        Bei „Verbindung abgelehnt“: prüfen ob einkauf-web läuft und 0.0.0.0:4000 zeigt.
-        API-Log „password authentication failed“: altes Volume — einkauf-db-data löschen
-        (Beta-Neustart) oder POSTGRES_PASSWORD an das alte Passwort anpassen.
+        Der erste Start lädt drei Images und kann einige Minuten dauern. Port 4000 frei halten.
+        Beliebigen Host nutzen — LAN-IP:4000 oder Reverse Proxy (z. B. https://einkauf.home).
+        Bei Verbindung abgelehnt: prüfen ob einkauf-web läuft und 0.0.0.0:4000 zeigt.
+        API-Log password authentication failed: altes Volume — einkauf-db-data löschen
+        oder POSTGRES_PASSWORD an das alte Passwort anpassen.
         UI-Deinstall lässt Named Volumes oft liegen — für echten Neustart: docker volume rm.
   website: https://github.com/FringeBreak/Einkaufsliste
   repo: https://github.com/FringeBreak/Einkaufsliste
