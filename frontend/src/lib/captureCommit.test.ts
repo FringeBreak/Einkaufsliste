@@ -6,6 +6,7 @@ const apiGet = vi.fn()
 const apiUpload = vi.fn()
 const createItemOffline = vi.fn()
 const trySyncIfOnline = vi.fn()
+const compressImageForUpload = vi.fn(async (file: File) => file)
 
 vi.mock('../api/client', () => ({
   ApiError: class ApiError extends Error {
@@ -25,6 +26,10 @@ vi.mock('../api/client', () => ({
 vi.mock('./syncEngine', () => ({
   createItemOffline: (...args: unknown[]) => createItemOffline(...args),
   trySyncIfOnline: (...args: unknown[]) => trySyncIfOnline(...args),
+}))
+
+vi.mock('./compressImage', () => ({
+  compressImageForUpload: (...args: unknown[]) => compressImageForUpload(...(args as [File])),
 }))
 
 import { ApiError } from '../api/client'
@@ -106,5 +111,37 @@ describe('commitCaptureDraft', () => {
     expect(result.offline).toBe(true)
     expect(createItemOffline).toHaveBeenCalled()
     expect(apiPost).not.toHaveBeenCalled()
+  })
+
+  it('uploads compressed camera file when imageFile is set', async () => {
+    const file = new File([new Uint8Array([1, 2, 3])], 'cam.jpg', { type: 'image/jpeg' })
+    const smaller = new File([new Uint8Array([1])], 'cam.jpg', { type: 'image/jpeg' })
+    compressImageForUpload.mockResolvedValueOnce(smaller)
+    apiUpload.mockResolvedValueOnce({ id: 42, image_url: '/api/media/products/x.jpg' })
+    apiPost.mockResolvedValueOnce({ id: 9 })
+
+    await commitCaptureDraft(draft({ imageFile: file }), profile)
+
+    expect(compressImageForUpload).toHaveBeenCalledWith(file)
+    expect(apiUpload).toHaveBeenCalledTimes(1)
+    const form = apiUpload.mock.calls[0][1] as FormData
+    expect(form.get('file')).toBe(smaller)
+  })
+
+  it('retries once then surfaces upload failure (no silent drop)', async () => {
+    vi.useFakeTimers()
+    const file = new File([new Uint8Array([9])], 'big.jpg', { type: 'image/jpeg' })
+    apiUpload
+      .mockRejectedValueOnce(new ApiError(413, 'Request Entity Too Large'))
+      .mockRejectedValueOnce(new ApiError(413, 'Request Entity Too Large'))
+    apiPost.mockResolvedValueOnce({ id: 9 })
+
+    const pending = commitCaptureDraft(draft({ imageFile: file }), profile)
+    const assertion = expect(pending).rejects.toMatchObject({ status: 413 })
+    await vi.advanceTimersByTimeAsync(500)
+    await assertion
+    expect(apiUpload).toHaveBeenCalledTimes(2)
+    expect(apiPost).not.toHaveBeenCalled()
+    vi.useRealTimers()
   })
 })
