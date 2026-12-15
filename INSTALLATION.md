@@ -35,10 +35,19 @@ Keine `.env`-Datei. Kein `docker build`. Die App-Images kommen fertig von **GitH
 Früher standen kurze Namen wie `einkaufsliste-web:1.0.0` in der Compose-Datei. Manche Systeme (z. B. ZimaOS / 1Panel) haben das automatisch in einen China-Spiegel umgeschrieben (`docker.1panel.live/library/einkaufsliste-web`) — dort gibt es unsere Images nicht → **Pull denied**.  
 Jetzt stehen komplette Adressen (`ghcr.io/...`, `docker.io/library/...`) in der Datei, damit jeder Host direkt von den öffentlichen Registries zieht.
 
-Falls Container sich untereinander nicht erreichen:
+Falls Container sich untereinander nicht erreichen **oder** der Browser `ERR_CONNECTION_REFUSED` auf Port 4000 zeigt:
 
 ```bash
 docker compose -f docker-compose.host.yml up -d
+```
+
+Kurz prüfen (auf Zima oft mit `sudo`):
+
+```bash
+sudo docker ps -a
+# einkauf-web sollte Up sein; bei Bridge-Compose: PORTS enthält 0.0.0.0:4000->80/tcp
+sudo ss -ltnp | grep 4000
+sudo docker logs einkauf-api --tail 50
 ```
 
 ## Neuinstallation auf Zima (alte App ersetzen)
@@ -70,10 +79,10 @@ In `.env` z. B. setzen:
 
 Dann erneut `docker compose up -d` (oder in Zima die Umgebungsvariablen der Custom App anpassen).
 
-`CORS_ORIGINS` anpassen, wenn du nicht über `localhost:4000` zugreifst, z. B.:
+`CORS_ORIGINS` anpassen, wenn du über die LAN-IP zugreifst (sonst kann die Seite laden, API-Aufrufe aber scheitern), z. B.:
 
 ```env
-CORS_ORIGINS=http://192.168.1.10:4000,http://localhost:4000
+CORS_ORIGINS=http://192.168.178.33:4000,http://localhost:4000,http://127.0.0.1:4000
 ```
 
 Port ist fest **`4000`** (Host → Container-Port 80). Anderen Port: in `docker-compose.yml` bei `published` und bei `x-casaos.port_map` dieselbe Zahl setzen.

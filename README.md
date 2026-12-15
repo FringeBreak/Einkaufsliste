@@ -31,7 +31,7 @@ docker compose up -d
 
 Browser: `http://localhost:4000` (oder `http://<dein-host>:4000`)
 
-**ZimaOS / CasaOS:** dieselbe `docker-compose.yml` als Custom App importieren → Installieren/Starten → Port **4000**. Die Datei enthält `x-casaos` (Icon, Titel, Port), damit die App-Kachel ein Icon hat und die Web-UI auf **4000** öffnet.
+**ZimaOS / CasaOS:** dieselbe `docker-compose.yml` als Custom App importieren → Installieren/**Starten** → Port **4000**. Die Datei enthält `x-casaos` (Icon, Titel, Port). Bei „Verbindung abgelehnt“: `sudo docker ps` prüfen (braucht `0.0.0.0:4000`) oder Fallback `docker-compose.host.yml`.
 
 **Warum volle Image-Namen?** Früher hießen die Images nur `einkaufsliste-web:1.0.0`. Manche Hosts (z. B. Zima/1Panel) haben das in einen China-Spiegel umgeschrieben (`docker.1panel.live/library/...`) → Pull abgelehnt. Jetzt stehen in der Compose-Datei feste öffentliche Adressen (`ghcr.io/fringebreak/...`).
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.2 – Port 4000 Connection Refused (2026-12-15)
+
+### Behoben
+- Web startet sobald die API-Container laufen (`service_started`), nicht erst bei healthy — sonst bleibt Port **4000** zu (`ERR_CONNECTION_REFUSED`)
+- Port-Bindung explizit `host_ip: "0.0.0.0"` (LAN, nicht nur localhost)
+- API wartet auf Postgres (`pg_isready`-Schleife) und hat längeren Healthcheck-`start_period`
+- `docker-compose.host.yml`: gleiches `x-casaos` + weichere Depends — Fallback wenn Bridge API↔DB blockiert
+- Doku/Checkliste für Zima: Container, `0.0.0.0:4000`, Logs, Host-Compose
+
 ## 1.0.1 – ZimaOS Custom-App Start + Icon (2026-12-15)
 
 ### Behoben
