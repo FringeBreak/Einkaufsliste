@@ -1,7 +1,27 @@
 import { api, ApiError } from '../api/client'
+import { compressImageForUpload } from './compressImage'
 import { createItemOffline, trySyncIfOnline } from './syncEngine'
 import type { CaptureDraft } from '../components/CaptureConfirmSheet'
 import type { Profile, Unit } from '../types'
+
+async function uploadProductImage(productId: number, imageFile: File): Promise<void> {
+  const compressed = await compressImageForUpload(imageFile)
+  const form = new FormData()
+  form.append('file', compressed)
+  try {
+    await api.upload(`/api/products/${productId}/image`, form)
+  } catch (first) {
+    // One retry after brief pause (transient proxy/network blips)
+    await new Promise((r) => setTimeout(r, 400))
+    try {
+      await api.upload(`/api/products/${productId}/image`, form)
+    } catch {
+      throw first instanceof Error
+        ? first
+        : new Error('Foto konnte nicht gespeichert werden')
+    }
+  }
+}
 
 async function resolveProductIdByBarcode(barcode: string): Promise<number | null> {
   try {
@@ -58,13 +78,8 @@ export async function commitCaptureDraft(
     }
 
     if (productId && draft.imageFile) {
-      try {
-        const form = new FormData()
-        form.append('file', draft.imageFile)
-        await api.upload(`/api/products/${productId}/image`, form)
-      } catch {
-        /* image optional */
-      }
+      // User explicitly attached a photo — do not swallow failures (was silent ~2/3 miss).
+      await uploadProductImage(productId, draft.imageFile)
     }
   }
 
