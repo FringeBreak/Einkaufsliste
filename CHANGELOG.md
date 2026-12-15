@@ -11,6 +11,11 @@
 ### Geändert
 - `/api/items` liefert `product_id` + `image_url`; `GET`/`PATCH /api/products/{id}` für Katalog-Detail
 
+## Unreleased – Kamerabild zuverlässig speichern (2026-12-15)
+
+### Behoben
+- Produktfoto von der Kamera ging oft verloren: Upload scheiterte still an Nginx-1-MB-Limit; jetzt Kompression vor Upload, `client_max_body_size 10m`, Fehler sichtbar + einmal Retry
+
 ## Unreleased – UX: Ein-Tipp Erledigt + einheitliche Navigation (2026-12-15)
 
 ### Geändert
