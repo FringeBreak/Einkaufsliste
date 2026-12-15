@@ -1,8 +1,14 @@
 # General Docker Compose (ZimaOS, Proxmox, plain Docker, NAS, …).
 # Pull-and-run: fully qualified public images — no local build, no .env for home use.
 # PostgreSQL stays on the internal network; UI published as host 4000 → container 80.
-# Explicit "4000:80" (no ${WEB_PORT:-…}) so ZimaOS/CasaOS custom-app import does not
-# misparse default syntax as an invalid port like "-4000".
+#
+# ZimaOS / CasaOS Custom App:
+# - top-level name + x-casaos (icon, main, port_map) so the tile gets an icon and opens :4000
+# - ports in long form (target/published) — short "4000:80" import can succeed but leave Web UI unset
+# - named volumes only (no ./relative binds) — Custom App cwd is often empty/tmp on Zima
+#
+# Explicit published "4000" (no ${WEB_PORT:-…}) so ZimaOS/CasaOS does not misparse defaults
+# as an invalid port like "-4000".
 # Secrets have safe home-LAN defaults — no .env required for first start (override later).
 #
 # Why fully qualified image names?
@@ -15,6 +21,8 @@
 # Fallback if bridge networking fails:
 #   docker compose -f docker-compose.host.yml up -d
 
+name: einkaufsliste
+
 services:
   einkauf-db:
     image: docker.io/library/postgres:16-alpine
@@ -25,8 +33,12 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-einkauf-home-lan-db-pass-change-me}
       POSTGRES_DB: ${POSTGRES_DB:-einkaufsliste}
     volumes:
-      - einkauf-db-data:/var/lib/postgresql/data
-      - ./backups:/backups
+      - type: volume
+        source: einkauf-db-data
+        target: /var/lib/postgresql/data
+      - type: volume
+        source: einkauf-backups
+        target: /backups
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-einkauf} -d ${POSTGRES_DB:-einkaufsliste}"]
       interval: 5s
@@ -62,8 +74,12 @@ services:
       RETAILER_LOOKUP_ENABLED: ${RETAILER_LOOKUP_ENABLED:-true}
       CATALOG_HTTP_TIMEOUT: ${CATALOG_HTTP_TIMEOUT:-6}
     volumes:
-      - einkauf-media:/data/media
-      - ./backups:/data/backups
+      - type: volume
+        source: einkauf-media
+        target: /data/media
+      - type: volume
+        source: einkauf-backups
+        target: /data/backups
     depends_on:
       einkauf-db:
         condition: service_healthy
@@ -82,7 +98,10 @@ services:
     restart: unless-stopped
     ports:
       # Host 4000 → nginx inside the container on 80 (Dockerfile ENV WEB_PORT=80).
-      - "4000:80"
+      # Long form required for reliable ZimaOS/CasaOS Custom-App Web-UI binding.
+      - target: 80
+        published: "4000"
+        protocol: tcp
     environment:
       API_UPSTREAM: "http://einkauf-api:8000"
     depends_on:
@@ -102,8 +121,50 @@ volumes:
     name: einkauf-db-data
   einkauf-media:
     name: einkauf-media
+  einkauf-backups:
+    name: einkauf-backups
 
 networks:
   einkauf-net:
     name: einkauf-net
     driver: bridge
+
+# ZimaOS / CasaOS metadata (ignored by plain Docker Compose / Proxmox).
+x-casaos:
+  id: com.fringebreak.einkaufsliste
+  architectures:
+    - amd64
+    - arm64
+  main: einkauf-web
+  index: /
+  port_map: "4000"
+  scheme: http
+  icon: https://raw.githubusercontent.com/FringeBreak/Einkaufsliste/main/icon.png
+  title:
+    en_US: Einkaufsliste
+    de_DE: Einkaufsliste
+  tagline:
+    en_US: Family shopping lists for your home LAN
+    de_DE: Familien-Einkaufslisten fürs Heimnetz
+  description:
+    en_US: >
+      Local family shopping-list PWA (web + API + Postgres). Opens on port 4000.
+      No .env required for home use; images come from GitHub Container Registry.
+    de_DE: >
+      Lokale Familien-Einkaufslisten-PWA (Web + API + Postgres). Erreichbar auf Port 4000.
+      Fürs Heimnetz keine .env nötig; fertige Images von GitHub Container Registry.
+  author: FringeBreak
+  developer: FringeBreak
+  category: Home
+  version: "1.0.0"
+  tips:
+    before_install:
+      en_US: >
+        First start pulls three images and can take a few minutes. Keep port 4000 free.
+        Then open http://<your-host>:4000 and create the administrator.
+      de_DE: >
+        Der erste Start lädt drei Images und kann einige Minuten dauern. Port 4000 muss frei sein.
+        Danach http://<dein-host>:4000 öffnen und den Administrator anlegen.
+  website: https://github.com/FringeBreak/Einkaufsliste
+  repo: https://github.com/FringeBreak/Einkaufsliste
+  docs: https://github.com/FringeBreak/Einkaufsliste/blob/main/INSTALLATION.md

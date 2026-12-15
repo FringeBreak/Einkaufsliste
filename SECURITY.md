@@ -35,7 +35,7 @@
 ## Push & Backups
 
 - VAPID-Schlüssel nur in `.env`; ohne Schlüssel bleibt Push deaktiviert.
-- Backups unter `./backups`; Wiederherstellung nur mit Admin + Bestätigung.
+- Backups im Docker-Volume `einkauf-backups`; Wiederherstellung nur mit Admin + Bestätigung.
 - Backup-Dateien enthalten DB-Inhalte — sicher aufbewahren.
 
 ## Katalog / externe Lookups

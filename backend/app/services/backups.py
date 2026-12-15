@@ -64,7 +64,7 @@ def list_backups(db: Session) -> dict:
                 "filename": path.name,
                 "size_bytes": stat.st_size,
                 "created_at": created,
-                "path_hint": f"./backups/{path.name}",
+                "path_hint": f"einkauf-backups/{path.name}",
             }
         )
     return {
@@ -121,7 +121,7 @@ def create_backup(db: Session, actor: Profile | None = None) -> dict:
         "filename": filename,
         "size_bytes": stat.st_size,
         "created_at": datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc),
-        "path_hint": f"./backups/{filename}",
+        "path_hint": f"einkauf-backups/{filename}",
     }
 
 

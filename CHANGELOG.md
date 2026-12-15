@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1 – ZimaOS Custom-App Start + Icon (2026-12-15)
+
+### Behoben
+- ZimaOS/CasaOS: `x-casaos`-Metadaten (Icon-URL, `main: einkauf-web`, `port_map: "4000"`) — Kachel bekommt Icon und öffnet Port 4000
+- ZimaOS: Port in langer Compose-Form (`target`/`published`) statt Kurzform `"4000:80"`
+- Portable Volumes: `./backups` durch Named Volume `einkauf-backups` ersetzt (Custom-App-Arbeitsordner auf Zima oft leer/tmp)
+- Top-level `name: einkaufsliste` für stabile CasaOS-Projektidentität
+- Doku: Re-Install-Schritte und Hinweis, dass App-Daten in Docker-Volumes liegen
+
 ## 1.0.0 – Public release (2026-12-14)
 
 ### Neu / Behoben
