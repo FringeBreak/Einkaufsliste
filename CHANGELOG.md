@@ -9,6 +9,7 @@
 - `docker-compose.host.yml`: gleiches `x-casaos` + weichere Depends — Fallback wenn Bridge API↔DB blockiert
 - Doku/Checkliste für Zima: Container, `0.0.0.0:4000`, Logs, Host-Compose
 - Klar dokumentiert: `password authentication failed` = altes Volume `einkauf-db-data` vs. neues Default-Passwort — Volume reset oder Passwort angleichen
+- Doku: restlose Zima-Neuinstallation — warum UI-Deinstall Volumes lässt, `docker volume ls/inspect/rm`, frischer Start von `main`
 
 ## 1.0.1 – ZimaOS Custom-App Start + Icon (2026-12-15)
 
