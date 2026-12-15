@@ -196,12 +196,14 @@ x-casaos:
         If connection refused: check einkauf-web is up and shows 0.0.0.0:4000.
         API log "password authentication failed": old DB volume — remove einkauf-db-data
         (fresh beta start) or set POSTGRES_PASSWORD to the password used at first init.
+        Uninstall in the UI often leaves named volumes; wipe with docker volume rm for a clean start.
       de_DE: >
         Der erste Start lädt drei Images und kann einige Minuten dauern. Port 4000 muss frei sein.
         Danach http://<dein-host>:4000 öffnen und den Administrator anlegen.
         Bei „Verbindung abgelehnt“: prüfen ob einkauf-web läuft und 0.0.0.0:4000 zeigt.
         API-Log „password authentication failed“: altes Volume — einkauf-db-data löschen
         (Beta-Neustart) oder POSTGRES_PASSWORD an das alte Passwort anpassen.
+        UI-Deinstall lässt Named Volumes oft liegen — für echten Neustart: docker volume rm.
   website: https://github.com/FringeBreak/Einkaufsliste
   repo: https://github.com/FringeBreak/Einkaufsliste
   docs: https://github.com/FringeBreak/Einkaufsliste/blob/main/INSTALLATION.md
