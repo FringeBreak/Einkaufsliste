@@ -1,8 +1,11 @@
 # Fallback: host networking (when bridge containers cannot reach each other).
 # Start: docker compose -f docker-compose.host.yml up -d
-# PostgreSQL only on 127.0.0.1:5432; UI on port 4000.
+# Or import this file as Zima Custom App if the default bridge compose refuses :4000.
+# PostgreSQL only on 127.0.0.1:5432; UI listens directly on port 4000 (no port map).
 # Secrets have the same home-LAN defaults as docker-compose.yml (no .env required).
 # Images are fully qualified (GHCR / docker.io) — pull-and-run, no local build.
+
+name: einkaufsliste
 
 services:
   einkauf-db:
@@ -45,7 +48,7 @@ services:
       SESSION_HOURS: ${SESSION_HOURS:-168}
       MAX_FAILED_PIN_ATTEMPTS: ${MAX_FAILED_PIN_ATTEMPTS:-5}
       LOCKOUT_MINUTES: ${LOCKOUT_MINUTES:-15}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4000}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4000,http://127.0.0.1:4000}
       MEDIA_ROOT: /data/media
       BACKUP_DIR: /data/backups
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-7}
@@ -65,6 +68,20 @@ services:
       - type: volume
         source: einkauf-backups
         target: /data/backups
+    command:
+      - sh
+      - -c
+      - |
+        i=0
+        until pg_isready -h 127.0.0.1 -U einkauf -d einkaufsliste; do
+          i=$$((i+1))
+          if [ $$i -ge 60 ]; then
+            echo "Database not reachable on 127.0.0.1:5432 after wait" >&2
+            exit 1
+          fi
+          sleep 2
+        done
+        alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000
     depends_on:
       einkauf-db:
         condition: service_healthy
@@ -72,8 +89,8 @@ services:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
       interval: 10s
       timeout: 5s
-      retries: 12
-      start_period: 25s
+      retries: 18
+      start_period: 90s
 
   einkauf-web:
     image: ghcr.io/fringebreak/einkaufsliste-web:1.0.0
@@ -86,13 +103,20 @@ services:
       API_UPSTREAM: "http://127.0.0.1:8000"
     depends_on:
       einkauf-api:
-        condition: service_healthy
+        condition: service_started
+        restart: true
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/healthz"]
       interval: 10s
       timeout: 5s
       retries: 12
       start_period: 10s
+    x-casaos:
+      ports:
+        - container: "4000"
+          description:
+            en_US: Web UI (host network, port 4000)
+            de_DE: Web-Oberfläche (Host-Netzwerk, Port 4000)
 
 volumes:
   einkauf-db-data:
@@ -101,3 +125,43 @@ volumes:
     name: einkauf-media
   einkauf-backups:
     name: einkauf-backups
+
+# ZimaOS / CasaOS metadata (same as docker-compose.yml).
+x-casaos:
+  id: com.fringebreak.einkaufsliste
+  architectures:
+    - amd64
+    - arm64
+  main: einkauf-web
+  index: /
+  port_map: "4000"
+  scheme: http
+  icon: https://raw.githubusercontent.com/FringeBreak/Einkaufsliste/main/icon.png
+  title:
+    en_US: Einkaufsliste
+    de_DE: Einkaufsliste
+  tagline:
+    en_US: Family shopping lists for your home LAN
+    de_DE: Familien-Einkaufslisten fürs Heimnetz
+  description:
+    en_US: >
+      Host-network fallback when bridge containers cannot talk to each other.
+      Opens on port 4000. Same images and volumes as the default compose.
+    de_DE: >
+      Host-Netzwerk-Fallback, wenn Bridge-Container sich nicht erreichen.
+      Erreichbar auf Port 4000. Gleiche Images und Volumes wie die Standard-Compose.
+  author: FringeBreak
+  developer: FringeBreak
+  category: Home
+  version: "1.0.1"
+  tips:
+    before_install:
+      en_US: >
+        Use this file only if the default docker-compose.yml leaves :4000 refused.
+        Keep port 4000 free, then open http://<your-host>:4000.
+      de_DE: >
+        Nur nutzen, wenn die Standard-docker-compose.yml Port 4000 ablehnt.
+        Port 4000 frei halten, dann http://<dein-host>:4000 öffnen.
+  website: https://github.com/FringeBreak/Einkaufsliste
+  repo: https://github.com/FringeBreak/Einkaufsliste
+  docs: https://github.com/FringeBreak/Einkaufsliste/blob/main/INSTALLATION.md
